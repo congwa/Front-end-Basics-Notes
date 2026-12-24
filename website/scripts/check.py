@@ -55,6 +55,10 @@ for file in dist.rglob('*.html'):
     parser.close()
 
 dates = sorted((entry['date'] for entry in entries if not entry['toc'] and entry['category'] != '配图说明'), reverse=True)
+catalog = json.loads((dist / 'article-catalog.json').read_text())
+expected = [{k: row[k] for k in ('slug', 'title', 'category', 'series')} for row in entries]
+if catalog != expected:
+    errors.append('Incomplete article metadata or extra fields in reporting catalog')
 for path, actual in timelines.items():
     if actual != dates:
         errors.append(f'Incomplete or unordered timeline: {path}')

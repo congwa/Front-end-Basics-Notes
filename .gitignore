@@ -11,3 +11,11 @@ __pycache__
 /website/src/catalog.json
 /website/public/media/
 /website/node_modules/
+
+# Self-hosted analytics runtime
+/analytics/*.env
+/analytics/data/
+/analytics/nanolytica
+/analytics/deploy/*.env
+/analytics/deploy/data/
+/analytics/deploy/nanolytica

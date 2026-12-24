@@ -1,0 +1,36 @@
+version: "2.4"
+services:
+  nanolytica:
+    image: local/sub2-nanolytica:0.2.0
+    build: .
+    user: "${NANO_UID}:${NANO_GID}"
+    restart: unless-stopped
+    env_file: nano.env
+    environment:
+      NANOLYTICA_TRUSTED_PROXIES: 172.29.93.1/32
+      NANOLYTICA_CORS_ORIGINS: https://sub2.org
+      NANOLYTICA_RETENTION_DAYS: "365"
+      NANOLYTICA_DB_PATH: /data/legacy.db
+      GOMEMLIMIT: 48MiB
+      GOMAXPROCS: "1"
+    volumes:
+      - ./data:/data
+    ports:
+      - "127.0.0.1:19481:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    cpus: 0.30
+    mem_limit: 72m
+    memswap_limit: 72m
+    pids_limit: 48
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.93.0/28
+          gateway: 172.29.93.1

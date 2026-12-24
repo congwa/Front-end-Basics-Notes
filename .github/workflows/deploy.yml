@@ -31,6 +31,11 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: 1
       - run: python3 website/scripts/check.py
       - run: python3 deploy/test_publish.py
+      - run: node --test website/scripts/test-analytics.mjs
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/reports"
+          "$RUNNER_TEMP/reports/bin/pip" install -r analytics/requirements.txt
+          "$RUNNER_TEMP/reports/bin/python" -m unittest discover -s analytics
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: tar -czf site.tar.gz -C website/dist .
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

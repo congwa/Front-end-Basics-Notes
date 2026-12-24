@@ -10,6 +10,22 @@
 
 更新首页或资源后，浏览器先安装完整的新版本再切换，不自动刷新正在阅读的标签。图标来自 `assets/gouge.jpg`，修改后用 `npm run icons --prefix website` 重新生成并提交 PNG。安装和离线功能需用 HTTPS 或 localhost 验证。
 
+## 访问统计
+
+页脚的[统计设置](https://sub2.org/offline/#privacy)可排除或恢复当前浏览器的访问。排除后会清空待发记录，已缓存的文章和阅读位置不受影响。启用「请勿跟踪」或全球隐私控制（GPC）时自动停用采集。
+
+[采集脚本](src/analytics.ts)与网站一同构建，只向同源 `/api/collect` 发送 JSON。每次打开文档生成独立的页面编号，浏览器恢复同一文档时沿用原编号。阅读时长只累计页面可见且窗口有焦点的时间，连续 60 秒无操作暂停，有操作时继续。每 30 秒、切到后台或退出时报告累计值。阅读深度依据正文底部相对视口的位置计算，达到 90% 计为完成。短文首屏可显示全文，跳转到文末也可能达到完成阈值。
+
+| 事件 | 口径 |
+| --- | --- |
+| `article_click` | 目标文章路径与入口，区分首页、时间线、专题、分类、搜索、侧栏、前后篇、正文和离线列表 |
+| `search` | Pagefind 最终结果数和过滤后的关键词，零结果记为 0，可疑文本替换为 `[redacted]` |
+| `code_copy`、`code_expand` | 代码复制成功提示和长代码展开，不含代码内容 |
+| `rss_click` | 站内 RSS 链接点击 |
+| `pwa_install`、`pwa_open`、`offline_read` | 浏览器通知安装成功、独立窗口打开页面、断网时打开缓存文章 |
+
+构建产物 `article-catalog.json` 仅包含文章路径标识、标题、分类、专题。请求不含 URL 参数或片段，外部来源只取来源站点。搜索过滤无法识别所有个人信息，请避免输入敏感内容。[待发队列](src/analytics-queue.ts)在本机最多保存 120 条记录，重试时丢弃超过 7 天的记录。同页只保留最新的待发阅读进度，恢复联网或下次访问时自动重试。
+
 ## 写作
 
 在 `study/<分类>/<可选专题>/` 中添加 Markdown，按文件名自然排序。第一个一级标题用作页面标题，没有时使用文件名。专题的 `README.md` 用作目录。章节建议使用 `00-`、`01-` 等前缀。可以使用相对链接、`/study/...` 图片、GFM 表格、代码围栏和 Mermaid。首页和时间线按 Git 更新日期倒序、按月分组。同日文章按目录与章节顺序逐篇展示，专题目录和配图说明单独在知识库里查阅。
@@ -25,6 +41,7 @@
 ```sh
 npm ci --prefix website
 npm run build --prefix website
+node --test website/scripts/test-analytics.mjs
 python3 website/scripts/check.py
 python3 deploy/test_publish.py
 npm run preview --prefix website

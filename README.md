@@ -1,6 +1,6 @@
 # AI时代的全栈工程师
 
-[狗哥 · 在线阅读](https://sub2.org/) · [全部分类](https://sub2.org/library/) · [专题](https://sub2.org/topics/) · [时间线](https://sub2.org/timeline/) · [安装与离线阅读](https://sub2.org/offline/) · [订阅](https://sub2.org/rss.xml) · [关于我](https://cong.sub2.org/)
+[狗哥 · 在线阅读](https://sub2.org/) · [全部分类](https://sub2.org/library/) · [专题](https://sub2.org/topics/) · [时间线](https://sub2.org/timeline/) · [安装与离线阅读](https://sub2.org/offline/) · [订阅](https://sub2.org/rss.xml) · [统计设置](https://sub2.org/offline/#privacy) · [关于我](https://cong.sub2.org/)
 
 在 `study/` 中维护 Markdown 笔记，合入 `main` 时自动生成并发布网站。详见[写作、构建与发布](website/README.md)。
 
