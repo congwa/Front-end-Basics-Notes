@@ -9,9 +9,36 @@ const item = bySlug.get(id);
   <article data-note={item?.slug}><MarkdownContent><slot /></MarkdownContent></article>}
 <script>
   import mediumZoom from 'medium-zoom';
+
+  // Keep text legible even when the whole graph cannot fit the viewport.
+  function openDiagram(image: HTMLImageElement) {
+    const viewer = document.createElement('dialog');
+    viewer.className = 'diagram-viewer';
+    viewer.setAttribute('aria-label', '放大图解，可滚动查看，点击或按 Esc 返回正文');
+    const enlarged = new Image();
+    enlarged.alt = image.alt;
+    enlarged.src = image.src;
+    enlarged.width = Math.round(image.naturalWidth * 1.25);
+    viewer.append(enlarged);
+    viewer.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => viewer.remove(), { once: true });
+    document.body.append(viewer);
+    viewer.showModal();
+  }
+
   const article = document.querySelector<HTMLElement>('article[data-note]');
   if (article) {
-    const images = article.querySelectorAll<HTMLImageElement>('img:not(a img)');
+    const diagrams = article.querySelectorAll<HTMLImageElement>('img.diagram');
+    for (const image of diagrams) {
+      image.tabIndex = 0;
+      image.setAttribute('aria-haspopup', 'dialog');
+      image.title = '点击放大图解';
+      image.addEventListener('click', () => openDiagram(image));
+      image.addEventListener('keydown', event => {
+        if (event.key === 'Enter') openDiagram(image);
+      });
+    }
+    const images = article.querySelectorAll<HTMLImageElement>('img:not(a img, .diagram)');
     const zoom = mediumZoom(images, { margin: 18, background: 'var(--sl-color-bg)' });
     for (const image of images) {
       if (/^https?:/.test(image.src) && new URL(image.src).origin !== location.origin) {

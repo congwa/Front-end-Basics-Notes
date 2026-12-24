@@ -223,7 +223,33 @@ html:not([data-has-sidebar]) {
 .byline { margin-top: .85rem; }
 article { line-height: 1.9; overflow-wrap: anywhere; }
 article :is(h1,h2,h3,h4) { text-wrap: pretty; }
-img.diagram { background: #fff; padding: .6rem; border-radius: .35rem; }
+article img.diagram, .diagram-viewer img {
+  background: #fff;
+  padding: .6rem;
+  border-radius: .35rem;
+}
+article img.diagram {
+  max-height: min(70svh, 42rem);
+  margin-inline: auto;
+  cursor: zoom-in;
+}
+.diagram-viewer {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--sl-color-bg);
+  cursor: zoom-out;
+}
+.diagram-viewer[open] { display: flex; }
+.diagram-viewer img { flex: none; max-width: none; margin: auto; align-self: flex-start; }
 .medium-zoom-overlay, .medium-zoom-image--opened { z-index: 30; }
 .code-fold { border: var(--rule); border-radius: .4rem; padding: .6rem 1rem; }
 .code-fold summary { cursor: pointer; color: var(--accent); font-size: .9rem; }

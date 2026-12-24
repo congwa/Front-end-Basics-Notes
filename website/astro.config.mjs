@@ -18,10 +18,15 @@ function diagrams() {
       const { svg } = await render('diagram', node.value).catch(error => {
         throw new Error(`Mermaid ${file.path}:${node.position?.start.line} ${error.message}`);
       });
-      // SVGs with only a percentage width default to ~300px intrinsic size,
-      // preventing the viewer from enlarging diagrams to fit a desktop screen.
-      const scalable = svg.replace('width="100%"', 'width="2400"');
-      const data = Buffer.from(scalable).toString('base64');
+      // A percentage makes an SVG data URL fall back to the browser's default
+      // image size. Preserve the diagram's actual layout scale in the article.
+      const viewBox = svg.match(/\bviewBox="([^"]+)"/)?.[1].trim().split(/[\s,]+/).map(Number);
+      const width = viewBox?.[2];
+      if (!Number.isFinite(width) || width <= 0) {
+        throw new Error(`Invalid Mermaid viewBox in ${file.path}:${node.position?.start.line}`);
+      }
+      const sized = svg.replace('width="100%"', `width="${width}"`);
+      const data = Buffer.from(sized).toString('base64');
       parent.children[index] = {
         type: 'html',
         value: `<img class="diagram" alt="Mermaid 图解" src="data:image/svg+xml;base64,${data}">`,
