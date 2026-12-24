@@ -1,0 +1,16 @@
+{
+  "heading.anchorLabel": "跳到“{{title}}”",
+  "page.previousLink": "上一篇",
+  "page.nextLink": "下一篇",
+  "pagefind.clear_search": "清空",
+  "pagefind.load_more": "加载更多",
+  "pagefind.search_label": "搜索文章",
+  "pagefind.results_label": "搜索结果",
+  "pagefind.zero_results": "没有找到与“[SEARCH_TERM]”相关的文章",
+  "pagefind.many_results": "“[SEARCH_TERM]”共 [COUNT] 条结果",
+  "pagefind.one_result": "“[SEARCH_TERM]”共 [COUNT] 条结果",
+  "pagefind.alt_search": "没有找到“[SEARCH_TERM]”，以下为“[DIFFERENT_TERM]”的结果",
+  "pagefind.search_suggestion": "没有找到“[SEARCH_TERM]”，试试其他关键词",
+  "pagefind.searching": "正在搜索“[SEARCH_TERM]”…",
+  "pagefind.error_search": "搜索失败，请刷新后重试"
+}

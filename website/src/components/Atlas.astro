@@ -1,0 +1,35 @@
+---
+// Layered contour lines for the knowledge atlas. Rendered as one small,
+// responsive SVG with no animation or third-party image dependency.
+const contours = Array.from({ length: 42 }, (_, i) => {
+  const t = i / 41;
+  const ridge = (x: number, location: number, width: number) =>
+    Math.exp(-((x - location) ** 2) / width);
+  return Array.from({ length: 101 }, (_, step) => {
+    const x = step * 5;
+    const y = 170 + 52 * t -
+      72 * (1 - t) * ridge(x, 178 - t * 32, 3100)
+      - 38 * ridge(x, 316 + 52 * t, 7200)
+      - 81 * (1 - t) * ridge(x, 344 - 134 * t, 1600)
+      - 19 * ridge(x, 436 + t * 15, 1000)
+      + (6 + 5 * (1 - t)) * Math.sin(x / 30 + 4 * t)
+      + 2.5 * (1 - t) * Math.cos(x / 7 + 7 * t);
+    return (step ? 'L' : 'M') + x + ',' + y.toFixed(1);
+  }).join('');
+});
+---
+<svg class="atlas" aria-hidden="true" viewBox="0 0 500 246" fill="none">
+  <defs>
+    <linearGradient id="mist">
+      <stop offset="0" stop-color="white" stop-opacity="0"/>
+      <stop offset=".22" stop-color="white"/>
+      <stop offset=".9" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="fade"><rect width="500" height="246" fill="url(#mist)"/></mask>
+  </defs>
+  <circle cx="240" cy="73" r="34" fill="#ed9951" />
+  <g mask="url(#fade)" stroke="currentColor" stroke-width="1.2">
+    {contours.map((d,i) => <path d={d} opacity={.86 - .53 * i / contours.length} />)}
+  </g>
+</svg>

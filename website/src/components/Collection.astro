@@ -1,0 +1,14 @@
+---
+import Page from '@astrojs/starlight/components/StarlightPage.astro';
+interface Props { title: string; description: string }
+const { title, description } = Astro.props;
+---
+<Page frontmatter={{ title, description, template: 'splash', pagefind: false, tableOfContents: false }}>
+  <div class="collection">
+    <h1 id="_top">{title}</h1>
+    <div class="directory">
+      <nav aria-label={title}><slot name="toc" /></nav>
+      <div class="entries"><slot /></div>
+    </div>
+  </div>
+</Page>

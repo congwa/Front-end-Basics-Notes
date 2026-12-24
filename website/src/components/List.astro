@@ -1,0 +1,14 @@
+---
+import { href, type Note } from '../catalog';
+interface Props { items: Note[]; dates?: boolean }
+const { items, dates = true } = Astro.props;
+---
+<ul class="note-list">
+  {items.map(item => <li>
+    <a href={href(item)}>
+      {dates && <time datetime={item.date}>{item.date.slice(5)}</time>}
+      <span>{item.title}</span>
+      {dates && <small>{item.category}</small>}
+    </a>
+  </li>)}
+</ul>

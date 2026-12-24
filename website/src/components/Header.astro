@@ -1,0 +1,24 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const { id, hasSidebar } = Astro.locals.starlightRoute;
+const links = [
+  ['library', '知识库'],
+  ['topics', '专题'],
+  ['timeline', '时间线'],
+];
+---
+<div class="mast">
+  <a class="wordmark" href="/" aria-label="SUB2 首页">
+    <img src="/favicon.svg" width="31" height="31" alt="" />SUB2
+  </a>
+  <nav aria-label="站点导航">
+    {links.map(([path,label]) => <a href={'/' + path + '/'} aria-current={id === path || (hasSidebar && path === 'library') ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <div class="actions">
+    {id && <Search />}
+    <a class="about" href="https://cong.sub2.org/">关于我 ↗</a>
+    <ThemeSelect />
+  </div>
+</div>

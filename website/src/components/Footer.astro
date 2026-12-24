@@ -1,0 +1,13 @@
+---
+import Pagination from '@astrojs/starlight/components/Pagination.astro';
+const { hasSidebar } = Astro.locals.starlightRoute;
+---
+<footer class="notes-footer" data-pagefind-ignore>
+  {hasSidebar && <Pagination />}
+  <div class="colophon">
+    <a href="https://cong.sub2.org/">Cong Wa ↗</a>
+    <a href="https://github.com/congwa/Front-end-Basics-Notes">GitHub</a>
+    <a href="/rss.xml">RSS</a>
+    <a href="#_top">回到顶部 ↑</a>
+  </div>
+</footer>

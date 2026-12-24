@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sub2.org/sitemap-index.xml

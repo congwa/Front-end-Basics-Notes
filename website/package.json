@@ -1,0 +1,31 @@
+{
+  "name": "sub2-notes",
+  "version": "1.0.0",
+  "description": "SUB2 技术知识库",
+  "scripts": {
+    "build": "node scripts/import.mjs && astro build",
+    "dev": "node scripts/import.mjs && astro dev",
+    "preview": "astro preview"
+  },
+  "type": "module",
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.5.3",
+    "github-slugger": "^2.0.0",
+    "mdast-util-to-string": "^4.0.0",
+    "medium-zoom": "^1.1.2",
+    "mermaid": "^13.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "shiki": "^4.8.2",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
+  },
+  "private": true,
+  "overrides": {
+    "css-what": "^8.1.0",
+    "css-select": "^7.0.0"
+  }
+}

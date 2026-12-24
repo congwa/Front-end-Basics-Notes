@@ -1,0 +1,14 @@
+---
+import Collection from '../components/Collection.astro';
+import List from '../components/List.astro';
+import { series } from '../catalog';
+---
+<Collection title="专题" description="按专题连续阅读框架源码、AI 原理、技术实践系列文章。">
+  <Fragment slot="toc">
+    {series.map(({ name, first }) => <a href={'#' + first.slug}>{name}</a>)}
+  </Fragment>
+  {series.map(({ name, first, category, items }) => <section id={first.slug}>
+    <h2>{name}<small>{category}</small></h2>
+    <List items={items} dates={false} />
+  </section>)}
+</Collection>
