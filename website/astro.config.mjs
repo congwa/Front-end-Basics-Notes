@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import starlight from '@astrojs/starlight';
@@ -29,21 +30,24 @@ function diagrams() {
   };
 }
 
+const { name } = JSON.parse(readFileSync(new URL('./public/manifest.webmanifest', import.meta.url), 'utf8'));
+
 export default defineConfig({
   site: 'https://sub2.org',
   trailingSlash: 'always',
   markdown: { processor: unified({ smartypants: false, remarkPlugins: [diagrams] }) },
   integrations: [
     starlight({
-      title: 'SUB2',
-      favicon: '/favicon.svg',
+      title: name,
+      favicon: '/icons/gouge-64.png',
       locales: { root: { label: '简体中文', lang: 'zh-CN' } },
       head: [
+        { tag: 'meta', attrs: { property: 'og:site_name', content: name } },
         { tag: 'link', attrs: { rel: 'manifest', href: '/manifest.webmanifest' } },
-        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/apple-touch-icon.png' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/gouge-180.png' } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#087464' } },
-        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: 'SUB2' } },
-        { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml', title: 'SUB2 技术笔记' } },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: name } },
+        { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml', title: name + '的技术笔记' } },
       ],
       customCss: ['./src/styles/site.css'],
       sidebar: [],

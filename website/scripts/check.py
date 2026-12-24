@@ -63,10 +63,17 @@ if set(targets) != manifests:
 manifest = json.loads((dist / 'manifest.webmanifest').read_text())
 if manifest['display'] != 'standalone' or any(manifest[k] != '/' for k in ('start_url', 'scope', 'id')):
     errors.append('Invalid application scope')
+if manifest['name'] != '狗哥' or manifest['short_name'] != manifest['name']:
+    errors.append('Unexpected app name')
 icons = manifest['icons']
-if not {'192x192', '512x512'} <= {i['sizes'] for i in icons if i['purpose'] == 'any'}:
+if not any('maskable' in i['purpose'].split() for i in icons):
+    errors.append('Missing maskable icon')
+if not {'192x192', '512x512'} <= {i['sizes'] for i in icons if 'any' in i['purpose'].split()}:
     errors.append('Missing standard application icons')
-for icon in icons + [{'src': '/icons/apple-touch-icon.png', 'sizes': '180x180'}]:
+for icon in icons + [
+    {'src': '/icons/gouge-180.png', 'sizes': '180x180'},
+    {'src': '/icons/gouge-64.png', 'sizes': '64x64'},
+]:
     width, height = struct.unpack('>II', (dist / icon['src'].lstrip('/')).read_bytes()[16:24])
     if icon['sizes'] != f'{width}x{height}':
         errors.append('Wrong icon size: ' + icon['src'])

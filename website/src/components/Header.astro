@@ -2,7 +2,7 @@
 import Search from '@astrojs/starlight/components/Search.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
 
-const { id, hasSidebar } = Astro.locals.starlightRoute;
+const { id, hasSidebar, siteTitle } = Astro.locals.starlightRoute;
 const links = [
   ['library', '知识库'],
   ['topics', '专题'],
@@ -10,8 +10,8 @@ const links = [
 ];
 ---
 <div class="mast">
-  <a class="wordmark" href="/" aria-label="SUB2 首页">
-    <img src="/favicon.svg" width="31" height="31" alt="" />SUB2
+  <a class="wordmark" href="/" aria-label={siteTitle + '首页'}>
+    <img src="/icons/gouge-64.png" width="32" height="32" alt="" />{siteTitle}
   </a>
   <nav aria-label="站点导航">
     {links.map(([path,label]) => <a href={'/' + path + '/'} aria-current={id === path || (hasSidebar && path === 'library') ? 'page' : undefined}>{label}</a>)}

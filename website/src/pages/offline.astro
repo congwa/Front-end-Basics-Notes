@@ -6,7 +6,7 @@ const titles = Object.fromEntries(all.map(note => [href(note), note.title]));
 ---
 <Page frontmatter={{
   title: '离线阅读', template: 'splash', tableOfContents: false, pagefind: false,
-  description: '在这台设备上阅读已缓存的 SUB2 文章，或将知识库添加到主屏幕。',
+  description: '在这台设备上阅读已缓存的文章，或将狗哥添加到主屏幕。',
 }}>
   <div class="reading">
     <h1 id="_top">离线阅读</h1>
@@ -14,7 +14,7 @@ const titles = Object.fromEntries(all.map(note => [href(note), note.title]));
     <p id="summary" role="status">联网打开文章后，浏览器会在本机保存正文和站内配图，最多保留 80 篇。</p>
     <ul id="saved" data-titles={JSON.stringify(titles)}></ul>
     <section id="install">
-      <h2>安装 SUB2</h2>
+      <h2>安装「狗哥」</h2>
       <dl>
         <dt>iPhone 和 iPad</dt>
         <dd>在 Safari 中打开本站，轻点「分享」→「添加到主屏幕」。如果看到「作为网页 App 打开」，请保持开启。</dd>

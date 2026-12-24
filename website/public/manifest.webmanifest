@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SUB2 技术知识库",
-  "short_name": "SUB2",
-  "description": "阅读 Cong Wa 的全栈开发笔记、开源框架源码解读和 AI 技术专题。",
+  "name": "狗哥",
+  "short_name": "狗哥",
+  "description": "阅读狗哥的全栈开发笔记、开源框架源码解读和 AI 技术专题。",
   "lang": "zh-CN",
   "dir": "ltr",
   "start_url": "/",
@@ -13,22 +13,16 @@
   "categories": ["education", "books"],
   "icons": [
     {
-      "src": "/icons/icon-192.png",
+      "src": "/icons/gouge-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/icon-512.png",
+      "src": "/icons/gouge-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/maskable-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ],
   "shortcuts": [

@@ -1,7 +1,7 @@
 {
   "name": "sub2-notes",
   "version": "1.0.0",
-  "description": "SUB2 技术知识库",
+  "description": "狗哥技术知识库",
   "scripts": {
     "build": "node scripts/import.mjs && astro build && node scripts/pwa.mjs",
     "dev": "node scripts/import.mjs && astro dev",

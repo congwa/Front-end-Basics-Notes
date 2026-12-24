@@ -1,4 +1,4 @@
-# SUB2 技术知识库
+# 狗哥技术知识库
 
 [在线阅读](https://sub2.org/) · [专题](https://sub2.org/topics/) · [时间线](https://sub2.org/timeline/) · [RSS](https://sub2.org/rss.xml)
 
@@ -8,7 +8,7 @@
 
 构建后生成 `/sw.js`，预存首页、分类、专题、时间线、离线列表、图标和静态脚本样式。浏览器按阅读情况保留最多 80 篇正文及加载过的站内配图。网页优先请求在线内容，慢速网络下已有缓存的页面可先阅读。无缓存时提供本机列表和重试入口。外部图片、全文搜索和 RSS 使用网络。设备存储不足或清除浏览器数据会影响离线阅读。
 
-更新首页或资源后，浏览器先安装完整的新版本再切换，不自动刷新正在阅读的标签。图标来自 `public/favicon.svg`，修改后用 `npm run icons --prefix website` 重新生成并提交 PNG。安装和离线功能需用 HTTPS 或 localhost 验证。
+更新首页或资源后，浏览器先安装完整的新版本再切换，不自动刷新正在阅读的标签。图标来自 `assets/gouge.jpg`，修改后用 `npm run icons --prefix website` 重新生成并提交 PNG。安装和离线功能需用 HTTPS 或 localhost 验证。
 
 ## 写作
 

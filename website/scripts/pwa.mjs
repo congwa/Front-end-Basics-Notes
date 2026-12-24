@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
-const shell = ['/', '/library/', '/topics/', '/timeline/', '/offline/', '/favicon.svg', '/manifest.webmanifest'];
+const shell = ['/', '/library/', '/topics/', '/timeline/', '/offline/', '/manifest.webmanifest'];
 for (const dir of ['icons', '_astro']) {
   const files = await readdir(join(dist, dir), { recursive: true, withFileTypes: true });
   shell.push(...files.filter(f => f.isFile()).map(f => join(f.parentPath, f.name).slice(dist.length - 1)).sort());

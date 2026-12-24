@@ -1,4 +1,4 @@
-name: SUB2
+name: 狗哥知识库
 on:
   pull_request:
   push:

@@ -76,10 +76,11 @@ html:not([data-has-sidebar]) {
   white-space: nowrap;
 }
 :root:not([data-has-sidebar]) .mast { max-width: var(--sl-content-width); }
+.wordmark img { border-radius: 24%; }
 .wordmark {
   font-weight: 820;
   font-size: 1.4rem;
-  letter-spacing: -.035em;
+  letter-spacing: .02em;
   gap: .45rem;
   color: var(--ink);
 }
