@@ -136,4 +136,4 @@ GTK 事件
 | Pango 不能跨线程 | 两侧各有字体表，只传数据 |
 | 发行版差异 | 五种包格式，AppImage 不含 GTK |
 
-下一篇：[Web](08-nsh到Web.md)
+下一篇：[Web](11-nsh到Web.md)

@@ -156,4 +156,4 @@ try nsh.loadBundle(at: url)
 | 首帧闪白 | 首帧前保持启动图颜色 |
 | 高刷屏 | 申请最高帧率，空闲时暂停 |
 
-下一篇：[macOS](05-nsh到macOS.md)
+下一篇：[macOS](08-nsh到macOS.md)

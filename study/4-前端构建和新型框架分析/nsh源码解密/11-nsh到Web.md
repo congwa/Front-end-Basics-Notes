@@ -2,7 +2,7 @@
 
 - **JS 由浏览器执行。** TSX 编译为 ES 模块，wasm 中不含 JS 引擎。
 - **界面是 DOM。** 使用 `<div>` 和 `<span>`，文字可选中，读屏软件可读取。
-- **wasm 包含信号图、组件、布局和 diff**，即 [02](02-架构：从点击到挂载指令.md) 中的 Rust 部分。
+- **wasm 包含信号图、组件、布局和 diff**，即 [03](03-架构：从点击到挂载指令.md) 中的 Rust 部分。
 
 DOM 记录来自实测：打包计数器，用 Chrome 无头模式打开并点击。
 
@@ -54,7 +54,7 @@ import { append, clone, element, insert, prop, template } from "./facades/nsh-rt
 import { mount, signal } from "./facades/nsh.196612ac87.js";
 ```
 
-门面取出桥中的函数并导出。应用代码与 02 的原生产物只有 import 地址不同。
+门面取出桥中的函数并导出。应用代码与 03 的原生产物只有 import 地址不同。
 
 ### iframe 的作用
 
@@ -181,4 +181,4 @@ nsh 可输出 `<article>`、`<h1>`、带 `href` 的链接，[官方文档](https
 
 两者共用信号图、组件、布局、diff 和 `MountItem`。
 
-下一篇：[终端](09-nsh到终端.md)
+下一篇：[终端](12-nsh到终端.md)

@@ -116,7 +116,7 @@ React Native 的比较在 [`calculateShadowViewMutations`](https://github.com/re
 
 nsh 在所有原生平台上由引擎线程计算，主线程只执行。
 
-Android 上两者都将指令打包后用一次 JNI 传递：React Native 用[整数数组加对象数组](https://github.com/react/react-native/blob/83347d9dad0e9049beaa0ed77826832534af0bc2/packages/react-native/ReactAndroid/src/main/jni/react/fabric/FabricMountingManager.cpp#L1041)，nsh 用[字节数组](03-nsh到Android.md)加对象数组。
+Android 上两者都将指令打包后用一次 JNI 传递：React Native 用[整数数组加对象数组](https://github.com/react/react-native/blob/83347d9dad0e9049beaa0ed77826832534af0bc2/packages/react-native/ReactAndroid/src/main/jni/react/fabric/FabricMountingManager.cpp#L1041)，nsh 用[字节数组](06-nsh到Android.md)加对象数组。
 
 ## 6. 文字排版
 
@@ -153,4 +153,4 @@ nsh 默认在平台侧执行。影响布局的变化由引擎计算新位置，�
 
 高频更新的界面（行情、日志、监控）适合 nsh。页面较重、更新较少且需随时响应输入的应用，适合 React 的 `startTransition`。
 
-下一篇：[nsh 对比 Flutter](17-nsh对比Flutter.md)
+下一篇：[nsh 对比 Flutter](20-nsh对比Flutter.md)

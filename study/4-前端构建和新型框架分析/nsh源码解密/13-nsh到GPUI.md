@@ -105,7 +105,7 @@ GPUI 无法感知 nsh 内部的变化，缺少第 3 步时会沿用上次结果�
 | `EngineControl` 的调用方 | 将点击、滚动、尺寸传给引擎 |
 | 名为 `nsh-platform-<名字>` 的程序 | 由 `nsh run --target <名字>` 调用 |
 
-- 微信小程序：[nsh-platform-miniprogram](https://github.com/huacnlee/nsh-platform-miniprogram)，文档的示例。引擎编译成 wasm，指令转成 JSON，用 `setData` 更新节点树。定位为演示，未运行。
+- 微信小程序：[nsh-platform-miniprogram](https://github.com/huacnlee/nsh-platform-miniprogram)，文档的示例。引擎编译成 wasm，指令转成 JSON，用 `setData` 更新节点树。定位为演示，见[23 接入微信小程序](23-接入微信小程序.md)。
 - 鸿蒙：[社区平台包](https://github.com/huacnlee/nsh-platform-harmonyos)，使用 ArkUI 原生视图。官方不负责测试和支持，未运行。
 
 ## 小结
@@ -117,4 +117,4 @@ GPUI 无法感知 nsh 内部的变化，缺少第 3 步时会沿用上次结果�
 | 焦点、滚动冲突 | 不获取无关焦点，剩余滚动交给宿主 |
 | 功能范围 | nsh 负责面板内部，宿主负责其余部分 |
 
-下一篇：[多端打包](11-多端打包.md)
+下一篇：[多端打包](14-多端打包.md)

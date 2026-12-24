@@ -17,7 +17,7 @@ counter.app/Contents/
 
 `otool` 显示可执行文件只依赖系统自带的 AppKit、CoreText、QuartzCore、Metal 等框架。
 
-本次重新链接失败，使用含全部组件的完整运行器，因此为 47 MB，原因见 [11](11-多端打包.md)。
+本次重新链接失败，使用含全部组件的完整运行器，因此为 47 MB，原因见 [14](14-多端打包.md)。
 
 ## 2. 启动
 
@@ -145,4 +145,4 @@ NSEvent 左键抬起
 | 滚动时批次密集 | 每帧限时 4 毫秒 |
 | 拖动窗口露白 | 最多等待引擎 16 毫秒 |
 
-下一篇：[Windows](06-nsh到Windows.md)
+下一篇：[Windows](09-nsh到Windows.md)

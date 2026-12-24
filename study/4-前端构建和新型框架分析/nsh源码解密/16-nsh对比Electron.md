@@ -119,15 +119,16 @@ Electron 的两层隔离用于防止页面注入的脚本取得系统权限。ns
 
 ## 5. 安装包和内存
 
-均为 macOS arm64，前两行在同一台机器上测量：
+均为 macOS arm64，前三行在同一台机器上测量：
 
 | 对象 | 解压后 | 压缩后 | 来源 |
 | --- | --- | --- | --- |
 | Electron 45.8.2 空壳，不含应用代码 | 约 266 MB | 121.2 MB | 实测 |
 | nsh 计数器，完整运行器 | 约 47 MB | 22.3 MB | 实测 |
+| nsh 计数器，裁剪后的运行器 | 19.8 MB | 9.5 MB | 实测 |
 | nsh TSX hello world，裁剪后的运行器 | 可执行文件 17.6 MB | 8.6 MB | [官方数据](https://github.com/longbridge/nsh/blob/02c8f4fbae450c705340178e1ce34e49a44961c8/website/docs/performance-report.md#L578) |
 
-本机没有 Rust 工具链，打包时未裁剪组件，因此第二行大于第三行。
+完整运行器用于没有 Rust 工具链的机器。安装 `cargo` 后，打包时自动裁剪。
 
 Electron 的主要体积是 208 MB 的 `Electron Framework`，含 Chromium 和 Node。
 
@@ -191,4 +192,4 @@ Electron 的隔离更强，nsh 的开销更低。
 | 主要优势 | Web 生态 | 体积小，支持手机、网页、终端 |
 | 主要代价 | 每个应用包含一个浏览器 | 不支持 DOM 生态 |
 
-下一篇：[nsh 对比 Tauri](14-nsh对比Tauri.md)
+下一篇：[nsh 对比 Tauri](17-nsh对比Tauri.md)

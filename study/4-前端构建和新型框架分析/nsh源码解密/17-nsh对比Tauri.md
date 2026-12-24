@@ -124,6 +124,7 @@ Tauri 使用[系统 WebView](https://v2.tauri.app/reference/webview-versions/)�
 | Tauri | [可小于 600 KB](https://v2.tauri.app/start/) | Tauri 官方 |
 | nsh，macOS，Rust 应用 | 可执行文件 13.8 MB，压缩后 6.6 MB | [nsh 官方](https://github.com/longbridge/nsh/blob/02c8f4fbae450c705340178e1ce34e49a44961c8/website/docs/performance-report.md#L577) |
 | nsh，macOS，TSX 应用 | 可执行文件 17.6 MB，压缩后 8.6 MB | nsh 官方 |
+| nsh，macOS，计数器 | Rust 14.2 MB，TSX 19.8 MB；压缩后 6.7 MB、9.5 MB | 实测 |
 
 Tauri 使用系统浏览器，安装包更小。nsh 自带布局、文字、组件和 JS 引擎。
 
@@ -187,4 +188,4 @@ Tauri 的更新器[强制验签](https://v2.tauri.app/plugin/updater/)。nsh 用
 | 主要优势 | 安装包小，Web 生态完整 | 不经过网页，Rust 可直接绘制 |
 | 主要代价 | 需兼容多种浏览器引擎 | 生态小，界面需重写 |
 
-下一篇：[nsh 对比 shadcn/ui](15-nsh对比shadcn-ui.md)
+下一篇：[nsh 对比 shadcn/ui](18-nsh对比shadcn-ui.md)

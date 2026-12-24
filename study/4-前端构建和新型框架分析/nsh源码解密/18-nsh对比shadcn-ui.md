@@ -219,4 +219,4 @@ nsh 仓库的 [`examples/nsh-gallery-ui`](https://github.com/longbridge/nsh/blob
 | 样式计算 | 浏览器执行 CSS | Rust 解析类名 |
 | 可共用 | 主题文件、变体写法、大部分类名 | 同左 |
 
-下一篇：[nsh 对比 React Native](16-nsh对比React-Native.md)
+下一篇：[nsh 对比 React Native](19-nsh对比React-Native.md)

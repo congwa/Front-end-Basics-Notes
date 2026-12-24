@@ -1,6 +1,8 @@
 # nsh 是什么
 
-nsh 用一份界面代码覆盖手机、桌面、网页和终端：
+nsh 是一个用 Rust 编写的界面引擎，附带 TSX 编译器、八个平台后端和打包工具。
+
+应用描述界面和状态。引擎计算布局和变化，输出一批挂载指令。平台后端用系统控件执行指令。
 
 ```tsx
 import { mount, signal, Text, View } from "nsh";
@@ -20,31 +22,88 @@ function App() {
 mount(App);
 ```
 
-切换平台只需更换参数：
+## 1. 组成
 
-```sh
-nsh package App.tsx --target android
-nsh package App.tsx --target web
-nsh package App.tsx --target tui
+nsh 由五部分组成：
+
+| 部分 | 内容 | 使用时间 | 代码量 |
+| --- | --- | --- | --- |
+| 核心和引擎 | 信号图、组件、布局、diff、列表、动画、线程调度 | 运行时 | 41 万行 |
+| JS 接口 | QuickJS 绑定，`nsh`、`nsh:rt` 等模块 | 运行时，仅 TSX 应用 | 9 万行 |
+| `nsh/base` | 无样式组件：按钮、菜单、表格、编辑器 | 运行时，按需 | 23 万行 |
+| 平台后端 | 执行挂载指令，转发输入，测量文字 | 运行时，每个包含一个 | 2 万到 16 万行 |
+| CLI 和打包器 | 编译 TSX、开发服务器、测试、打包、签名 | 开发时 | 12 万行 |
+
+代码量统计 v0.11.0 的 `.rs`、`.java`、`.js` 文件，含测试和注释。
+
+各平台后端的代码量：
+
+| Windows | macOS | Linux | Android | iOS | GPUI | Web | 终端 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 15.8 万 | 9.6 万 | 7.3 万 | 6.4 万 | 6.1 万 | 6.1 万 | 5.1 万 | 2.3 万 |
+
+macOS 和 iOS 另有 1.6 万行共用代码。Windows 后端自绘控件，代码最多。
+
+## 2. 两种应用，同一个引擎
+
+应用代码有两种形式，引擎用一个枚举表示（[`App`](https://github.com/longbridge/nsh/blob/02c8f4fbae450c705340178e1ce34e49a44961c8/crates/nsh-engine/src/lib.rs#L216)）：
+
+| | `App::Js(Bundle)` | `App::Rust(Root)` |
+| --- | --- | --- |
+| 源码 | TSX | Rust |
+| 编译结果 | 字节码文件 | 机器码，位于运行器内 |
+| 启动 | [`Script::start`](https://github.com/longbridge/nsh/blob/02c8f4fbae450c705340178e1ce34e49a44961c8/crates/nsh-engine/src/lib.rs#L4072) 执行字节码 | [`mount_root`](https://github.com/longbridge/nsh/blob/02c8f4fbae450c705340178e1ce34e49a44961c8/crates/nsh-core/src/core/components.rs#L2403) 调用根组件 |
+| JS 引擎 | 有 | 无 |
+
+```mermaid
+flowchart LR
+    T["TSX"] --> J["App::Js"]
+    R["Rust"] --> S["App::Rust"]
+    J --> C["核心：信号、布局、diff"]
+    S --> C
+    C --> B["MountBatch"]
+    B --> P["平台后端"]
+    P --> V["系统控件"]
 ```
 
-## 1. 定位
+两种应用从“核心”开始走同一段代码。计数器分别用 TSX 和 Rust 编写，每次点击都只产生一条 `Text` 指令。
 
-- **语法用 TSX，更新机制接近 Solid。** 组件函数只执行一次。信号变化时，只重跑读取该信号的代码。没有虚拟 DOM。
-- **使用平台视图。** Android 用 `View`，iOS 用 `UIView`，Linux 用 GTK 控件。只有 Web 目标使用浏览器引擎。
-- **工具链是单个可执行文件 `nsh`。** 编译、开发服务器、测试、打包都由它完成，无需 Node.js。原生平台上，TSX 编译后由 QuickJS 执行。QuickJS 是可嵌入应用的小型 JS 引擎。
-- **主体是 Rust。** 信号、布局、列表、文字、动画都用 Rust 实现，TSX 调用它们。应用也可全部用 Rust 编写，此时安装包不含 QuickJS。
+## 3. 职责划分
 
-## 2. 来源
+| 工作 | 负责方 |
+| --- | --- |
+| 界面结构、状态、业务逻辑、样式 | 应用 |
+| 信号、组件生命周期、布局、列表窗口、动画计算 | nsh 核心，各平台相同 |
+| 创建视图、转发事件、测量文字 | nsh 平台后端 |
+| 绘制、输入法、滚动、无障碍 | 操作系统或浏览器；Windows 的视图由后端绘制，终端由后端写字符格 |
+| HTTP | Apple、Android、Web 用系统或浏览器实现；Windows、Linux 用 Rust 库 ureq |
 
-长桥先用 GPUI 开发桌面交易软件，之后为手机端开发插件层，再扩展为全平台框架。时间线见[上一篇](00-nsh的背景与版本历史.md)。
+系统控件不参与布局。位置和大小由核心算出，后端直接设置。
 
-由此形成两个特点：
+## 4. 安装包内容
 
-- **可嵌入**：没有全局单例，每个视图是一个独立引擎。
-- **沙箱和签名**：插件由第三方编写，权限、限额、验签从早期版本就已加入。
+macOS 计数器，两种写法的实际产物：
 
-## 3. 八个后端
+```text
+counter.app                          TSX，预制运行器
+├── MacOS/counter        47,143,936 B   引擎 + QuickJS + macOS 后端
+└── Resources/nsh/
+    ├── bundle.nshc           1,198 B   应用代码
+    └── app.json                 63 B
+
+rs-counter.app                       Rust
+├── MacOS/rscounter      14,164,400 B   引擎 + macOS 后端 + 应用代码
+└── Resources/nsh/
+    └── app.json                 68 B
+```
+
+- 安装包不含浏览器、Node.js、React。
+- 只含目标平台的后端。
+- Rust 应用的可执行文件中没有 QuickJS 字符串，TSX 应用有 85 处。
+
+预制运行器包含全部可选功能。TSX 应用使用裁剪后的运行器时，可执行文件为 19.8 MB，见 [04](04-TSX发布到各端.md)。Rust 应用见 [05](05-Rust发布到各端.md)。
+
+## 5. 八个后端
 
 | 后端 | 显示方式 | 最低要求 |
 | --- | --- | --- |
@@ -59,9 +118,7 @@ nsh package App.tsx --target tui
 
 iOS、Android、macOS、Linux 上，每个需要显示的节点对应一个系统视图。Windows 上，nsh 维护视图树，用 Direct2D 画进一个窗口，绘图、文字和输入法使用系统接口。
 
-`nsh/base` 提供按钮、菜单、表格的行为、焦点和无障碍信息。颜色、圆角、动效由应用定义。
-
-## 4. 与其他方案的区别
+## 6. 与其他方案的区别
 
 | | 界面绘制 | 更新方式 | 应用逻辑 |
 | --- | --- | --- | --- |
@@ -71,12 +128,9 @@ iOS、Android、macOS、Linux 上，每个需要显示的节点对应一个系�
 | Flutter | 自带渲染引擎 | Widget 重建，比较差异 | Dart |
 | nsh | 平台视图（Windows、终端、GPUI 为自绘树） | 信号更新依赖处 | QuickJS 或 Rust；Web 用浏览器的 JS |
 
-- **React Native** 在 JS 中协调组件树。nsh 的 JS 只运行应用函数，信号调度、节点创建、列表窗口、布局在 Rust 中完成。
-- **Flutter** 自行绘制全部像素，并自行对接文字编辑、选择和无障碍。nsh 优先使用平台实现，需维护八个后端。
+逐项对比：[Electron](16-nsh对比Electron.md)、[Tauri](17-nsh对比Tauri.md)、[React Native](19-nsh对比React-Native.md)、[Flutter](20-nsh对比Flutter.md)、[shadcn/ui](18-nsh对比shadcn-ui.md)。
 
-逐项对比：[Electron](13-nsh对比Electron.md)、[Tauri](14-nsh对比Tauri.md)、[React Native](16-nsh对比React-Native.md)、[Flutter](17-nsh对比Flutter.md)、[shadcn/ui](15-nsh对比shadcn-ui.md)。
-
-## 5. 官方性能数据
+## 7. 官方性能数据
 
 来自[官方性能报告](https://nsh.dev/docs/performance-report)，未复测：
 
@@ -88,22 +142,6 @@ iOS、Android、macOS、Linux 上，每个需要显示的节点对应一个系�
 
 官网的“首帧约 1 ms”指引擎计算并提交第一帧的时间，不含系统启动应用和创建窗口的时间。
 
-实测见[下一篇](02-架构：从点击到挂载指令.md)：无窗口测试中，点击一次，引擎整轮耗时 7–17 µs。
+实测见[架构篇](03-架构：从点击到挂载指令.md)：无窗口测试中，点击一次，引擎整轮耗时 7–17 µs。
 
-## 6. 适用范围
-
-适合：
-
-- 界面同时覆盖手机、桌面、网页，桌面端不带浏览器；
-- 在已有原生应用中加入可单独更新的界面；
-- 数据高频刷新，例如行情、日志、监控；
-- 团队可使用 Rust。
-
-限制：
-
-- **生态**：npm 的界面库和 Node 库不可用，纯逻辑包大多可用，部分原生 SDK 需自行接入。见[生态篇](18-生态.md)。
-- **稳定性**：仓库创建于 2026 年 10 月，当前 0.11，接口仍在变化。
-- **排错**：平台问题可能涉及 Rust、JNI、GTK。
-- **现有网站封装为客户端**：Tauri 的工作量更小。
-
-下一篇：[架构](02-架构：从点击到挂载指令.md)
+下一篇：[边界](02-边界：nsh管什么不管什么.md)

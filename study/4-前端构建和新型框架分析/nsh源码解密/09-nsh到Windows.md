@@ -143,4 +143,4 @@ view.load(Root::of::<my_app::App>().into());
 | 输入框 | 使用系统的无窗口 RichEdit |
 | 动画节拍 | 独立线程等待系统合成器 |
 
-下一篇：[Linux](07-nsh到Linux.md)
+下一篇：[Linux](10-nsh到Linux.md)

@@ -90,7 +90,7 @@ if (isRepaintBoundary && _wasRepaintBoundary) {
 - “重画”指**重新记录绘制命令**，不含像素填充。
 - 上屏前，引擎[比较新旧图层树](https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/engine/src/flutter/flow/compositor_context.cc#L35)并计算变化矩形。Android 上使用 OpenGL 的 Impeller 路径[不支持局部重绘](https://github.com/flutter/flutter/blob/fd84ba6db81a704a5cc59ea539c3ecc244c930b3/engine/src/flutter/shell/platform/android/android_surface_gl_impeller.cc#L215)。
 
-nsh 的 [Windows](06-nsh到Windows.md) 后端为自绘，同样需要计算脏矩形。
+nsh 的 [Windows](09-nsh到Windows.md) 后端为自绘，同样需要计算脏矩形。
 
 ## 5. 线程
 
@@ -145,4 +145,4 @@ nsh 每个平台有独立后端，同一问题可能需要在 UIKit、Android Vi
 
 以自定义视觉和动效为主的界面适合 Flutter。以文字、输入、列表和高频数据为主的界面适合 nsh。
 
-下一篇：[生态](18-生态.md)
+下一篇：[生态](21-生态.md)
