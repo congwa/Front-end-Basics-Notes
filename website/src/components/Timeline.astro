@@ -1,0 +1,11 @@
+---
+import List from './List.astro';
+import { months } from '../catalog';
+const Heading = Astro.url.pathname === '/' ? 'h3' : 'h2';
+---
+<div class="chronology">
+  {months.map(({ name, items }) => <section id={name}>
+    <Heading>{name.replace('-', ' 年 ')} 月<small>{items.length} 篇</small></Heading>
+    <List items={items} />
+  </section>)}
+</div>

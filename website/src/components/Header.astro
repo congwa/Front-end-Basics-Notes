@@ -18,7 +18,11 @@ const links = [
   </nav>
   <div class="actions">
     {id && <Search />}
+    {id && <a class="offline-only" href="/offline/">离线</a>}
+    {!id && <a class="app-only" href="/offline/">离线阅读</a>}
+    {!id && <a data-install href="/offline/#install">安装应用</a>}
     <a class="about" href="https://cong.sub2.org/">关于我 ↗</a>
     <ThemeSelect />
   </div>
 </div>
+<script>import "../pwa";</script>

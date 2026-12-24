@@ -10,7 +10,7 @@ export const source = (item: Note) =>
 export const all = notes.sort((a, b) => a.order - b.order);
 export const bySlug = new Map(all.map(item => [item.slug, item]));
 export const latest = all
-  .filter(item => !item.toc)
+  .filter(item => !item.toc && item.category !== '配图说明')
   .sort((a, b) => b.date.localeCompare(a.date) || a.order - b.order);
 
 function groupBy(entries: Note[], key: (item: Note) => string) {
@@ -41,14 +41,3 @@ for (const item of series) {
   if (featured.length >= 4) break;
   if (!featured.includes(item)) featured.push(item);
 }
-
-// Show a single entry for a series updated together, so publishing twenty
-// chapters in one commit does not displace all the other recent notes.
-const seen = new Set<string>();
-export const recent = latest.filter(note => {
-  if (note.category === '配图说明') return false;
-  const key = note.series ? [note.date, note.category, note.series].join('/') : note.slug;
-  if (seen.has(key)) return false;
-  seen.add(key);
-  return true;
-}).slice(0, 9).map(note => series.find(group => group.items.includes(note) && group.first.toc && group.first.date === note.date)?.first ?? note);

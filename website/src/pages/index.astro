@@ -2,8 +2,8 @@
 import Page from '@astrojs/starlight/components/StarlightPage.astro';
 import Search from '@astrojs/starlight/components/Search.astro';
 import Atlas from '../components/Atlas.astro';
-import List from '../components/List.astro';
-import { categories, featured, href, recent } from '../catalog';
+import Timeline from '../components/Timeline.astro';
+import { categories, featured, href } from '../catalog';
 const title = 'AI 时代的全栈工程师';
 ---
 <Page frontmatter={{
@@ -16,33 +16,36 @@ const title = 'AI 时代的全栈工程师';
         <p class="eyebrow">CONG WA &nbsp; / &nbsp; 技术笔记</p>
         <h1 id="_top">{title}</h1>
         <Search />
+        <a class="offline-only" href="/offline/">查看已缓存文章 →</a>
       </div>
       <Atlas />
     </section>
-    <section>
-      <div class="section-line"><h2>精选专题</h2><a href="/topics/">全部专题 →</a></div>
-      <div class="featured">
-        {featured.map(item =>
-          <a href={href(item.first)}>
-            <small>{item.category} · {item.count} 篇</small>
-            <strong>{item.name}</strong>
-          </a>
-        )}
-      </div>
-    </section>
     <div class="discover">
-      <section>
-        <div class="section-line"><h2>最近更新</h2><a href="/timeline/">时间线 →</a></div>
-        <List items={recent} />
+      <section aria-label="时间线">
+        <div class="section-line"><h2>时间线</h2><a href="/timeline/">按月浏览 →</a></div>
+        <Timeline />
       </section>
-      <section>
-        <div class="section-line"><h2>分类</h2><a href="/library/">全部分类 →</a></div>
-        <ul class="subjects">
-          {categories.slice(0, 9).map(({name,items}) =>
-            <li><a href={'/library/#' + items[0].slug}>{name}<small>{items.length}</small></a></li>
-          )}
-        </ul>
-      </section>
+      <aside>
+        <section>
+          <div class="section-line"><h2>精选专题</h2><a href="/topics/">全部专题 →</a></div>
+          <div class="featured">
+            {featured.map(item =>
+              <a href={href(item.first)}>
+                <strong>{item.name}</strong>
+                <small>{item.count} 篇</small>
+              </a>
+            )}
+          </div>
+        </section>
+        <section>
+          <div class="section-line"><h2>分类</h2><a href="/library/">全部分类 →</a></div>
+          <ul class="subjects">
+            {categories.slice(0, 9).map(({name,items}) =>
+              <li><a href={'/library/#' + items[0].slug}>{name}<small>{items.length}</small></a></li>
+            )}
+          </ul>
+        </section>
+      </aside>
     </div>
   </div>
 </Page>

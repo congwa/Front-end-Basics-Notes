@@ -38,7 +38,13 @@ export default defineConfig({
       title: 'SUB2',
       favicon: '/favicon.svg',
       locales: { root: { label: '简体中文', lang: 'zh-CN' } },
-      head: [{ tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml', title: 'SUB2 技术笔记' } }],
+      head: [
+        { tag: 'link', attrs: { rel: 'manifest', href: '/manifest.webmanifest' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', sizes: '180x180', href: '/icons/apple-touch-icon.png' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#087464' } },
+        { tag: 'meta', attrs: { name: 'apple-mobile-web-app-title', content: 'SUB2' } },
+        { tag: 'link', attrs: { rel: 'alternate', type: 'application/rss+xml', href: '/rss.xml', title: 'SUB2 技术笔记' } },
+      ],
       customCss: ['./src/styles/site.css'],
       sidebar: [],
       expressiveCode: {

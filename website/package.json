@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "description": "SUB2 技术知识库",
   "scripts": {
-    "build": "node scripts/import.mjs && astro build",
+    "build": "node scripts/import.mjs && astro build && node scripts/pwa.mjs",
     "dev": "node scripts/import.mjs && astro dev",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "icons": "node scripts/icons.mjs"
   },
   "type": "module",
   "dependencies": {
@@ -27,5 +28,8 @@
   "overrides": {
     "css-what": "^8.1.0",
     "css-select": "^7.0.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

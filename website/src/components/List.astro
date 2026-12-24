@@ -8,7 +8,7 @@ const { items, dates = true } = Astro.props;
     <a href={href(item)}>
       {dates && <time datetime={item.date}>{item.date.slice(5)}</time>}
       <span>{item.title}</span>
-      {dates && <small>{item.category}</small>}
+      {dates && <small>{item.series || item.category}</small>}
     </a>
   </li>)}
 </ul>
