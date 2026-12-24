@@ -45,7 +45,7 @@ header .wrap, nav, h1, h1 a, #online, .toolbar, .heading, .filters, .legend, foo
 }
 header .wrap { gap: clamp(1.5rem, 5vw, 4.5rem); }
 h1 { font-size: 1.08rem; font-weight: 570; white-space: nowrap; gap: 1rem; }
-h1 a { font-size: 1.45rem; font-weight: 750; gap: .55rem; }
+h1 a { font-size: 1.08rem; font-weight: 630; gap: .55rem; color: var(--accent); }
 h1 a::after { content: ''; height: 1.2rem; border-right: 1px solid var(--rule); margin-left: .4rem; }
 h1 img { border-radius: 24%; }
 #online:not([hidden]) { margin-left: auto; gap: .55rem; color: var(--accent); font-size: .92rem; white-space: nowrap; }
@@ -170,6 +170,10 @@ footer p { flex-shrink: 0; }
 }
 @media (max-width: 720px) {
   header .wrap { flex-wrap: wrap; padding-top: 1rem; gap: .6rem; }
+  h1 { font-size: 1rem; gap: .5rem; }
+  h1 a { font-size: .94rem; gap: .42rem; }
+  h1 a::after { margin-left: .15rem; }
+  h1 img { width: 2rem; height: 2rem; }
   #views { order: 1; width: 100%; justify-content: space-between; gap: .25rem; }
   #views a { padding-block: .8rem; }
   .toolbar { padding-top: 1rem; gap: .7rem; }

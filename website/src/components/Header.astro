@@ -15,6 +15,7 @@ const links = [
   </a>
   <nav aria-label="站点导航">
     {links.map(([path,label]) => <a href={'/' + path + '/'} aria-current={id === path || (hasSidebar && path === 'library') ? 'page' : undefined}>{label}</a>)}
+    <a class="stats" href="https://stats.sub2.org/" aria-label="阅读统计"><span>阅读</span>统计</a>
   </nav>
   <div class="actions">
     {id && <Search />}

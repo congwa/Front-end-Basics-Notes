@@ -4,21 +4,30 @@ import Search from '@astrojs/starlight/components/Search.astro';
 import Atlas from '../components/Atlas.astro';
 import Timeline from '../components/Timeline.astro';
 import { categories, featured, href } from '../catalog';
+import { Content as Essay, frontmatter } from '../readme.md';
 const title = 'AI 时代的全栈工程师';
+const { quote, closing } = frontmatter;
 ---
 <Page frontmatter={{
   title, template: 'splash', tableOfContents: false, pagefind: false,
   description: '狗哥的全栈开发知识库，收录 AI 技术、工程实践、开源框架源码解读与个人学习笔记。',
 }}>
   <div class="home">
-    <section class="intro">
-      <div>
-        <p class="eyebrow">技术笔记</p>
+    <section class="intro" aria-labelledby="_top">
+      <div class="principle">
         <h1 id="_top">{title}</h1>
-        <Search />
-        <a class="offline-only" href="/offline/">查看已缓存文章 →</a>
+        <blockquote>
+          {quote.split(/(“[^”]+”)/).map((part: string, i: number) => i % 2 ? <em>{part}</em> : part)}
+        </blockquote>
+        <p>{closing}</p>
       </div>
       <Atlas />
+      <details class="essay">
+        <summary><span>阅读全文</span><span>收起全文</span></summary>
+        <div class="essay-body"><Essay /></div>
+      </details>
+      <Search />
+      <a class="offline-only" href="/offline/">查看已缓存文章 →</a>
     </section>
     <div class="discover">
       <section aria-label="时间线">

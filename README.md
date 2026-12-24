@@ -1,8 +1,10 @@
 # AI时代的全栈工程师
 
-[狗哥 · 在线阅读](https://sub2.org/) · [全部分类](https://sub2.org/library/) · [专题](https://sub2.org/topics/) · [时间线](https://sub2.org/timeline/) · [安装与离线阅读](https://sub2.org/offline/) · [订阅](https://sub2.org/rss.xml) · [统计设置](https://sub2.org/offline/#privacy) · [关于我](https://cong.sub2.org/)
+[狗哥 · 在线阅读](https://sub2.org/) · [全部分类](https://sub2.org/library/) · [专题](https://sub2.org/topics/) · [时间线](https://sub2.org/timeline/) · [安装与离线阅读](https://sub2.org/offline/) · [订阅](https://sub2.org/rss.xml) · [阅读统计](https://stats.sub2.org/) · [统计设置](https://sub2.org/offline/#privacy) · [关于我](https://cong.sub2.org/)
 
 在 `study/` 中维护 Markdown 笔记，合入 `main` 时自动生成并发布网站。详见[写作、构建与发布](website/README.md)。
+
+<!-- blog:essay -->
 
 **"AI时代的全栈工程师"**：不是要你精通所有技术栈，而是"一个人能扛下一个业务域的完整需求"。有大厂已经在职级体系里取消了"前端工程师"这个独立分类，所有研发统一归为服务端/全栈研发，按业务域组织全功能小队，要求一个人独立完成需求全流程。2026版的定位是：擅长指挥AI、调度AI完成项目全链路开发，程序员从埋头写代码的执行者变成统筹全局的AI指挥者。
 
@@ -28,5 +30,8 @@
 
 6. **持续学习与AI工具的深度使用。** 2026年程序员的五大核心能力：问题定义与系统思维、AI工具的深度使用与Prompt工程、代码审查与质量保证、跨学科协作与产品思维、创新性学习与持续进化。
 
+<!-- blog:motto -->
+
 一句话总结：**AI把"执行"的价值压低了，把"判断"的价值抬高了。** 了解背景、想清楚为什么、对最终结果负责，这些以前是产品经理的事，现在是每个工程师的基本功。
 
+<!-- blog:end -->

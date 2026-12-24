@@ -268,3 +268,14 @@ const catalog = entries.map(transform)
 writeFileSync(resolve(root, 'website/src/catalog.json'), JSON.stringify(catalog, null, 2) + '\n')
 console.log('已导入 ' + catalog.length + ' 个文档，' + images.size + ' 张图片，跳过 ' + empty + ' 个空文件。')
 if (errors.length) throw new Error('有未解析的链接\n' + errors.join('\n'))
+
+// 首页只引用 README 的正文与座右铭。仓库导航和部署说明不上首页。
+const readme = readFileSync(resolve(root, 'README.md'), 'utf8')
+const essay = readme.match(/<!-- blog:essay -->([\s\S]*?)<!-- blog:motto -->/)?.[1].trim()
+const motto = readme.match(/<!-- blog:motto -->\s*一句话总结：\*\*(.+?)\*\*\s*(.+?)\s*<!-- blog:end -->/)
+if (!essay || !motto) throw new Error('请检查 README.md 的 blog:essay、blog:motto 和 blog:end 标记')
+const typeset = text => text.replace(/"([^"\n]+)"/g, '“$1”')
+writeFileSync(resolve(root, 'website/src/readme.md'), [
+  '---', 'quote: ' + JSON.stringify(typeset(motto[1])),
+  'closing: ' + JSON.stringify(motto[2]), '---', '', typeset(essay), '',
+].join('\n'))

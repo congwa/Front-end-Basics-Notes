@@ -149,3 +149,48 @@ class Reports(unittest.TestCase):
         result = self.read()
         self.assertEqual(len(result["searches"]), 50)
         self.assertEqual(result["empty_searches"], [dict(query="新文章", count=1, empty=1)])
+
+    def test_public_projection_keeps_metrics_and_excludes_private_data(self):
+        self.page("home", "/")
+        self.page("article")
+        self.page("article", kind="engagement", seq=2, sec=30, depth=95)
+        self.event("article_click", source="timeline", target="/a/")
+        self.event("search", query="private query", results="0")
+        self.conn.execute("INSERT INTO bot_visits VALUES (?,?,?)", ("site", T, "Googlebot"))
+        full = self.read()
+        expected = report.public_report(full)
+        for key in ("period", "generated_at", "online", "summary", "trend", "articles"):
+            self.assertEqual(expected[key], full[key])
+        self.assertEqual(expected["articles"][0]["clicks"], 1)
+        self.assertEqual(expected["summary"]["completion"], 100)
+        self.assertEqual(expected["bots"], [dict(name="Googlebot", count=1)])
+        self.assertIn(dict(name="search", count=1), expected["events"])
+        self.assertTrue(full["journeys"] and full["searches"] and full["empty_searches"])
+        self.assertEqual(set(expected), {
+            "period", "generated_at", "online", "summary", "trend", "articles", "sources",
+            "devices", "systems", "browsers", "bots", "entrances", "events",
+        })
+        # 新增私有字段时，顶层及嵌套字段都必须默认拒绝。
+        for obj in (full, full["articles"][0], full["trend"][0], full["summary"], full["events"][0]):
+            obj["private"] = "private value"
+        before = json.dumps(full)
+        public = report.public_report(full)
+        self.assertEqual(public, expected)
+        self.assertNotIn("private", json.dumps(public))
+        public["articles"][0]["title"] = "临时标题"
+        self.assertEqual(json.dumps(full), before)
+
+    def test_public_projection_groups_untrusted_names_and_accounts_for_long_tail(self):
+        for i in range(55):
+            self.page(str(i))
+        self.conn.execute("UPDATE visits SET referrer = 'private-' || id || '.example'")
+        self.conn.execute("UPDATE visits SET referrer = 'GitHub' WHERE id <= 2")
+        full = self.read()
+        self.assertEqual(len(full["sources"]), 50)
+        for key in ("browsers", "systems", "devices", "bots", "events", "entrances"):
+            full[key] = [dict(name="private client/1.0", count=1), dict(name="Other", count=2)]
+        public = report.public_report(full)
+        self.assertEqual(public["sources"], [dict(name="Other", count=53), dict(name="GitHub", count=2)])
+        for key in ("browsers", "systems", "devices", "bots", "events", "entrances"):
+            self.assertEqual(public[key], [dict(name="Other", count=3)])
+        self.assertNotIn("private", json.dumps(public))

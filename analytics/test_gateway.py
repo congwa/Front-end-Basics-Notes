@@ -63,7 +63,7 @@ class GatewayTests(unittest.TestCase):
         jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(self.key.public_key()))
         jwks = {'keys': [dict(jwk, kid='test')]}
         def stats(token, path='/api/report'):
-            return self.request(path, host='stats.sub2.org', **{'Cf-Access-Jwt-Assertion': token})
+            return self.request('/private' + path, host='stats.sub2.org', **{'Cf-Access-Jwt-Assertion': token})
         with patch.object(server, 'urlopen', return_value=BytesIO(json.dumps(jwks).encode())) as get:
             valid = jwt.encode(claims, self.key, algorithm='RS256', headers={'kid': 'test'})
             self.assertEqual(stats(valid), 200)
@@ -78,7 +78,29 @@ class GatewayTests(unittest.TestCase):
             self.assertEqual(stats(''), 403)
             self.assertEqual(stats(valid[:-10] + 'incorrect'), 403)
             get.assert_called_once()
-            self.gateway.reports.load.assert_called_once_with('7d')
+            self.gateway.reports.load.assert_called_once_with('7d', private=True)
+
+    def test_public_endpoints_never_require_or_elevate_credentials(self):
+        host = 'stats.sub2.org'
+        for path in ('/', '/app.js', '/style.css'):
+            self.assertEqual(self.request(path, host=host), 200)
+            self.assertEqual(self.request('/private' + path, host=host), 403)
+        self.assertEqual(self.request('/api/report?period=bad', host=host), 400)
+        self.assertEqual(self.request('/api/report?private=1&period=today', host=host,
+                                      **{'Cf-Access-Jwt-Assertion': 'irrelevant'}), 200)
+        self.gateway.reports.load.assert_called_once_with('today', private=False)
+        for path in ('/data/analytics.sqlite', '/nano.env', '/api/report/private', '/api/collect'):
+            self.assertEqual(self.request(path, host=host), 404)
+
+    def test_cache_separates_audiences_in_both_orders(self):
+        with patch('report.build', return_value={'searches': ['personal']}) as build, \
+             patch('report.public_report', return_value={'summary': {}}):
+            for first in (True, False):
+                reports = server.Reports(self.gateway.site)
+                for private in (first, not first, first):
+                    body = reports.load('7d', private=private)
+                    self.assertEqual(b'personal' in body, private)
+            self.assertEqual(build.call_count, 2)
 
     @patch.object(collector, 'collect', return_value=204)
     def test_collection_boundaries(self, collect):

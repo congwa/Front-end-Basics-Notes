@@ -19,3 +19,4 @@ __pycache__
 /analytics/deploy/*.env
 /analytics/deploy/data/
 /analytics/deploy/nanolytica
+/website/src/readme.md

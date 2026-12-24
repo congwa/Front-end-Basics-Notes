@@ -229,3 +229,67 @@ def build(db_path, catalog_path, site_id, period):
         result["journeys"] = _journeys(db, catalog)
     result.update(period=period, generated_at=now.isoformat(timespec="seconds"))
     return result
+
+
+# 公开分类独立于采集协议。仅接受 Nanolytica v0.2.0 analytics.go 和本站已知的
+# 固定标签，避免新事件、未知来源域名或客户端上报的自由文本自动出现在公开页。
+PUBLIC_LABELS = {
+    "sources": {
+        "Direct", "Gmail", "Outlook", "Yahoo Mail", "Google", "Bing", "DuckDuckGo", "Yahoo",
+        "Baidu", "Yandex", "Ecosia", "Brave Search", "Startpage", "Naver", "Facebook",
+        "Instagram", "Reddit", "Twitter", "LinkedIn", "YouTube", "TikTok", "Pinterest",
+        "Mastodon", "Threads", "Bluesky", "Tumblr", "Discord", "Slack", "Telegram", "WhatsApp",
+        "Snapchat", "GitHub", "GitLab", "Bitbucket", "Stack Overflow", "Stack Exchange",
+        "Hacker News", "Lobsters", "DEV Community", "Medium", "Substack", "Hashnode",
+        "Product Hunt", "Flipboard", "Pocket", "Feedly", "Android App",
+    },
+    "devices": {"Desktop", "Mobile", "Tablet"},
+    "browsers": {"Firefox", "Opera", "Edge", "Chrome", "Safari"},
+    "systems": {"Windows", "Android", "iOS", "macOS", "Linux"},
+    "bots": {
+        "Googlebot", "Bingbot", "Yandex", "Baidu", "DuckDuckBot", "Sogou", "Exabot",
+        "Applebot", "PetalBot", "Yahoo Slurp", "Facebook", "Twitterbot", "LinkedIn",
+        "WhatsApp", "Telegram", "Discord", "Slack", "Ahrefs", "SEMrush", "Majestic", "Moz",
+        "Screaming Frog", "GPTBot", "ChatGPT", "ClaudeBot", "Anthropic", "Common Crawl",
+        "ByteSpider", "Cohere", "Perplexity", "Internet Archive", "curl", "wget", "Python Requests",
+        "Python urllib", "Go HTTP", "Node Fetch", "Axios", "HTTPX", "Java HTTP", "OkHttp",
+        "Apache HC", "libwww-perl", "Postman", "Insomnia", "Headless Chrome", "PhantomJS",
+        "Selenium", "Puppeteer", "Playwright", "ApacheBench", "Siege", "wrk", "Locust", "k6",
+        "UptimeRobot", "Pingdom", "StatusCake", "Datadog", "New Relic", "Site24x7",
+        "Generic Crawler", "Generic Spider", "Other Bot", "Unknown",
+    },
+    "events": {
+        "article_click", "search", "rss_click", "pwa_install", "pwa_open", "offline_read",
+        "code_copy", "code_expand",
+    },
+    "entrances": {
+        "home", "timeline", "topics", "library", "search", "sidebar", "pagination",
+        "article", "offline",
+    },
+}
+
+
+def public_report(full):
+    """仅投影公开汇总，私有报表及其缓存不受影响。"""
+    metrics = ("pv", "uv", "clicks", "samples", "avg_seconds", "depth", "completion")
+    # _articles 只用发布目录中的文章元数据，访问请求中的任意路径不会进入排行。
+    article_fields = ("path", "title", "category", "series", *metrics)
+    summary = {key: full["summary"][key] for key in (*metrics, "bots")}
+    result = {
+        "period": full["period"], "generated_at": full["generated_at"], "online": full["online"],
+        "summary": summary,
+        "trend": [{key: point[key] for key in ("label", "pv", "uv")} for point in full["trend"]],
+        "articles": [{key: article[key] for key in article_fields} for article in full["articles"]],
+    }
+    for key, allowed in PUBLIC_LABELS.items():
+        counts = Counter()
+        for row in full[key]:
+            name = row["name"]
+            counts[name if name in allowed else "Other"] += row["count"]
+        # 私有报表的来源和爬虫最多展示 50 项，长尾总量也归入“其他”。
+        if key in ("sources", "bots"):
+            remaining = summary["pv" if key == "sources" else "bots"] - sum(counts.values())
+            if remaining > 0:
+                counts["Other"] += remaining
+        result[key] = [dict(name=name, count=n) for name, n in counts.most_common()]
+    return result

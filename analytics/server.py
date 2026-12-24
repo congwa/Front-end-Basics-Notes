@@ -1,4 +1,4 @@
-"""Loopback gateway. Only the private host can request a report."""
+"""Loopback gateway for public totals and owner-only reading details."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import http.client
 import json
@@ -62,16 +62,18 @@ class Reports:
         self.cache = {}
         self.lock = threading.Lock()
 
-    def load(self, period):
-        # Bound concurrent reads and never mix catalog versions during a deploy.
+    def load(self, period, *, private=False):
+        # One DB snapshot, two separate payloads. Public requests always get
+        # the allowlisted projection, including after a private cache warmup.
         with self.lock:
             catalog = CATALOG.resolve(strict=True)
-            previous, expiry, body = self.cache.get(period, (None, 0, None))
+            previous, expiry, public_body, private_body = self.cache.get(period, (None, 0, None, None))
             if catalog != previous or time.monotonic() >= expiry:
                 result = report.build(DB, catalog, self.site, period)
-                body = json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode()
-                self.cache[period] = (catalog, time.monotonic() + 15, body)
-            return body
+                public_body = json.dumps(report.public_report(result), ensure_ascii=False, separators=(',', ':')).encode()
+                private_body = json.dumps(result, ensure_ascii=False, separators=(',', ':')).encode()
+                self.cache[period] = (catalog, time.monotonic() + 15, public_body, private_body)
+            return private_body if private else public_body
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -84,24 +86,31 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Cache-Control', 'private, no-store')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
-        if body:
+        if body and self.command != 'HEAD':
             self.wfile.write(body)
+
+    def do_HEAD(self):
+        self.do_GET()
 
     def do_GET(self):
         if self.headers.get('Host') != 'stats.sub2.org':
             return self.respond(404)
-        if not self.server.access.authorized(self.headers.get('Cf-Access-Jwt-Assertion')):
-            return self.respond(403)
         url = urlsplit(self.path)
+        private = url.path.startswith('/private/')
+        path = url.path
+        if private:
+            if not self.server.access.authorized(self.headers.get('Cf-Access-Jwt-Assertion')):
+                return self.respond(403)
+            path = path.removeprefix('/private')
         try:
-            if url.path in ASSETS:
-                name, mime = ASSETS[url.path]
+            if path in ASSETS:
+                name, mime = ASSETS[path]
                 return self.respond(200, (ROOT / 'ui' / name).read_bytes(), mime)
-            if url.path == '/api/report':
+            if path == '/api/report':
                 period = parse_qs(url.query).get('period', ['7d'])[0]
                 if period not in PERIODS:
                     return self.respond(400)
-                return self.respond(200, self.server.reports.load(period), 'application/json')
+                return self.respond(200, self.server.reports.load(period, private=private), 'application/json')
         except (OSError, sqlite3.Error, ValueError, KeyError):
             return self.respond(503)
         return self.respond(404)

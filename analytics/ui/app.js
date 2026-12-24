@@ -1,5 +1,10 @@
 'use strict';
 
+const privateView = location.pathname.endsWith('/private/');
+if (privateView) {
+  document.getElementById('scope').textContent = '访客路径展示同一访客在同一 UTC 自然日内连续访问的前 8 个页面。';
+}
+
 const periods = { today: '今日', yesterday: '昨日', '7d': '近 7 天', '30d': '近 30 天' };
 const views = { reading: '阅读概览', traffic: '访问分析', actions: '互动事件' };
 const metrics = {
@@ -61,7 +66,7 @@ function link(text, changes, id, current = false) {
     if (value) params.set(key, value);
     else params.delete(key);
   }
-  a.href = '/?' + params;
+  a.href = '?' + params;
   a.dataset.nav = id;
   if (current) a.setAttribute('aria-current', 'page');
   return a;
@@ -262,13 +267,14 @@ function traffic(data) {
   for (const [key, title] of Object.entries({ sources: '访问来源', devices: '设备类型', browsers: '浏览器', systems: '操作系统' })) {
     counts.append(breakdown(key, title, data[key], data.summary.pv, '次浏览'));
   }
+  const bots = breakdown('bots', '爬虫流量', data.bots, data.summary.bots, '次请求');
+  if (!privateView || !Array.isArray(data.journeys)) return [counts, bots];
   const paths = element('section', 'paths', heading('访客路径', element('small', '', '会话次数')));
   if (!data.journeys.length) paths.append(empty('暂无连续访问记录'));
   for (const journey of data.journeys) {
     const steps = element('ol', '', ...journey.steps.map(step => element('li', '', step)));
     paths.append(element('div', '', steps, number(journey.count)));
   }
-  const bots = breakdown('bots', '爬虫流量', data.bots, data.summary.bots, '次请求');
   return [counts, paths, bots];
 }
 
@@ -277,6 +283,7 @@ function actions(data) {
   const counts = element('div', 'split',
     breakdown('events', '事件统计', data.events, total, '次触发'),
     breakdown('entrances', '文章入口', data.entrances, data.summary.clicks, '次点击'));
+  if (!privateView || !Array.isArray(data.searches) || !Array.isArray(data.empty_searches)) return [counts];
   const onlyEmpty = new URLSearchParams(location.search).get('empty') === '1';
   const links = element('nav', 'choices', link('全部', { empty: null }, 'all-search', !onlyEmpty), link('无结果', { empty: 1 }, 'empty-search', onlyEmpty));
   links.setAttribute('aria-label', '按搜索结果筛选');
@@ -327,7 +334,7 @@ async function refresh() {
   const timeout = setTimeout(() => request.abort(), 15000);
   if (!report) $('status').textContent = '正在读取统计数据…';
   try {
-    const response = await fetch('/api/report?period=' + period, { cache: 'no-store', redirect: 'manual', signal: request.signal });
+    const response = await fetch('./api/report?period=' + period, { cache: 'no-store', redirect: 'manual', signal: request.signal });
     if (request !== pending) return;
     if (response.status === 401 || response.status === 403 || response.type === 'opaqueredirect') {
       report = null;
@@ -344,9 +351,10 @@ async function refresh() {
   } catch {
     if (request !== pending) return;
     const reload = element('a', '', '重新加载');
-    reload.href = location.href;
+    reload.href = location.search || './';
     $('online').hidden = true;
-    $('status').replaceChildren(report ? '更新失败，仍显示上次数据。' : '无法读取报表，请检查网络或登录状态。', reload);
+    const message = privateView ? '无法读取报表，请检查网络或登录状态。' : '暂时无法读取统计数据。';
+    $('status').replaceChildren(report ? '更新失败，仍显示上次数据。' : message, reload);
   } finally {
     clearTimeout(timeout);
     if (request === pending) {

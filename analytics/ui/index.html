@@ -7,13 +7,13 @@
   <meta name="referrer" content="no-referrer">
   <title>阅读统计 · 狗哥</title>
   <link rel="icon" href="https://sub2.org/icons/gouge-64.png">
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <h1><a href="https://sub2.org/" aria-label="狗哥知识库"><img src="https://sub2.org/icons/gouge-64.png" width="36" height="36" alt="">狗哥</a>阅读统计</h1>
+      <h1><a href="https://sub2.org/"><img src="https://sub2.org/icons/gouge-64.png" width="36" height="36" alt="">返回狗哥博客</a>阅读统计</h1>
       <nav id="views" aria-label="报表"></nav>
       <p id="online" hidden></p>
     </div>
@@ -34,7 +34,8 @@
         <li>按北京时间统计。在线人数取最近 5 分钟的访客数，与所选周期无关。</li>
         <li>浏览量和访客数覆盖全站。访客数按周期内的匿名标识去重估算。文章点击按站内入口记录，直接打开链接也会增加浏览量。</li>
         <li>平均阅读时长、平均深度和完成率只计入有效时长大于零的文章浏览。读到正文的 90% 记为完成，暂无样本时显示「—」。</li>
-        <li>访客路径展示同一访客在同一 UTC 自然日内连续访问的前 8 个页面。访问和互动列表各显示前 50 项，文章排行最多 1,500 篇。</li>
+        <li id="scope">访问来源按渠道归类。</li>
+        <li>访问和互动列表各显示前 50 项，文章排行最多 1,500 篇。</li>
         <li>浏览器关闭、离线或禁止统计时，访问数据可能延迟或缺失。</li>
       </ul>
     </details>
