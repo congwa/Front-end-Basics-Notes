@@ -52,14 +52,14 @@ flowchart TB
 | --- | --- | --- |
 | `src/cli` | 830 | 调用 nsh、打包、分包、写工程 |
 | `src/shell` | 47 | 页面和递归组件，只显示数据、转发事件 |
-| `runtime/core` | 1,914 | 响应式、`nsh:rt`、节点树、`setData` |
+| `runtime/core` | 1,972 | 响应式、`nsh:rt`、节点树、`setData` |
 | `runtime/style` | 1,336 | 类名、主题、颜色 → 内联 CSS |
-| `runtime/elements`、`input`、`motion` | 3,901 | 元素、手势、动画 |
+| `runtime/elements`、`input`、`motion` | 3,908 | 元素、手势、动画 |
 | `runtime/services`、`api` | 2,551 | 页面栈、存储、音频、权限、对外接口 |
 | `runtime/base` | 24,458 | `nsh/base` 的组件 |
 | `runtime/realm`、`node` | 3,219 | 逻辑层缺少的 `URL`、`fetch` 等标准对象，`node:` 模块 |
 
-依赖方向固定：节点树和样式不引用元素、组件和对外接口，由[单元测试](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/test/unit/modules.test.ts#L30)检查。
+依赖方向固定：节点树和样式不引用元素、组件和对外接口，由[单元测试](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/test/unit/modules.test.ts#L30)检查。
 
 ## 3. weapp-ts：关键做法
 
@@ -67,18 +67,18 @@ flowchart TB
 
 1. 触摸事件冒泡到组件实例最外层，由 `data-i` 得到节点编号。
 2. 处理函数写入信号，只重算依赖它的字段。
-3. [`commit`](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/core/tree.ts#L501) 收集变化的字段，从节点向上[找到所在的组件实例](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/core/tree.ts#L449)，得到相对路径。
-4. 同一个实例的修改[合成一次 `setData`](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/core/tree.ts#L625)。
+3. [`commit`](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/tree.ts#L501) 收集变化的字段，从节点向上[找到所在的组件实例](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/tree.ts#L449)，得到相对路径。
+4. 同一个实例的修改[合成一次 `setData`](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/tree.ts#L625)。
 
 ### 模板
 
-WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/cli/wxml.ts#L46)，更深的节点交给下一个组件实例。所有应用使用同一份模板，标签、样式、文字都由数据给出。
+WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/cli/wxml.ts#L46)，更深的节点交给下一个组件实例。所有应用使用同一份模板，标签、样式、文字都由数据给出。
 
 [上一篇](24-TSX接入小程序：不带引擎的方案.md)的第二版原型把结构编译成专用模板，首次数据更少。实现没有采用：官方 gallery 的 1522 个块里，原型只能识别 75 个，其余仍要走通用模板，两套路径都要维护。代价是首次数据更大，见第 4 节。
 
 ### 增删子节点
 
-子节点的数据[分成两份](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/core/tree.ts#L401)：`c` 按编号存内容，`o` 存先后。
+子节点的数据[分成两份](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/tree.ts#L401)：`c` 按编号存内容，`o` 存先后。
 
 ```json
 { "c": { "n1a": { "k": "v" }, "n1b": { "k": "t" } }, "o": ["n1a", "n1b"] }
@@ -94,17 +94,17 @@ WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh
 
 ### 样式
 
-类名在运行时[转成内联 CSS](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/style/css.ts#L231)。动态拼接的类名可以直接使用，不需要提前声明，也不受 WXSS 类名字符的限制。
+类名在运行时[转成内联 CSS](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/style/css.ts#L231)。动态拼接的类名可以直接使用，不需要提前声明，也不受 WXSS 类名字符的限制。
 
 ### 页面、列表、动画
 
 | 功能 | 做法 |
 | --- | --- |
-| `NavStack` | 铺满窗口时每压入一屏打开一个原生页面，返回手势由微信处理。原生页面最多用 [9 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/services/pages.ts#L14)，更深的在当前页面里切换 |
+| `NavStack` | 铺满窗口时每压入一屏打开一个原生页面，返回手势由微信处理。原生页面最多用 [9 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/services/pages.ts#L14)，更深的在当前页面里切换 |
 | `List`、`DataTable`、`Tree` | 只创建可见的行，滚动时重用 |
 | 时间动画 | 能写成 CSS 过渡的只发送终点，不逐帧 `setData` |
 | 代码编辑器、富文本、终端 | 文字按行画成节点，光标和选区自己画，由一个不可见的输入框接收输入 |
-| `lazy(() => import(…))` | 主包放不下时[放进分包](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/cli/packs.ts#L13)，用 `require.async` 加载 |
+| `lazy(() => import(…))` | 主包放不下时[放进分包](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/cli/packs.ts#L13)，用 `require.async` 加载 |
 
 ### 权限
 
@@ -157,11 +157,17 @@ flowchart LR
 
 | 问题 | 原因 | 处理 |
 | --- | --- | --- |
-| 部分安卓微信打开后空白 | 引擎不认识正则的 `\p{…}`，加载代码时报 `Invalid property name`。[TDesign 小程序版](https://github.com/Tencent/tdesign-miniprogram/pull/4725)有同类报告（该 PR 未合并） | 打包时把带 `u`、`y`、`v` 标志的字面量改成 `new RegExp`；引擎不支持时用附带的[码位表](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/realm/regexp.ts#L6)展开 |
-| toast 点不到，触摸穿到下面的页面 | `pointerEvents="box-none"` 转成 CSS 的 `none` 后被子节点继承 | [按上级计算](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/core/tree.ts#L309)每个节点的值，子节点恢复为 `auto` |
-| 深层节点偶尔恢复成旧内容 | 深层由内层组件实例显示，改动只发给它；外层的先后变化时，组件框架把外层保存的旧内容再传入 | 外层的先后变化时，[补发](https://github.com/congwa/nsh-platform-weapp-ts/blob/2fcfe4d5999de7a85bc5c273265ef85b94ae38d0/src/runtime/core/tree.ts#L614)内层改过的子树，包括同一次提交中的改动 |
+| 部分安卓微信打开后空白 | 引擎不认识正则的 `\p{…}`，加载代码时报 `Invalid property name`。[TDesign 小程序版](https://github.com/Tencent/tdesign-miniprogram/pull/4725)有同类报告（该 PR 未合并） | 打包时把带 `u`、`y`、`v` 标志的字面量改成 `new RegExp`；引擎不支持时用附带的[码位表](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/realm/regexp.ts#L6)展开 |
+| toast 点不到，触摸穿到下面的页面 | `pointerEvents="box-none"` 转成 CSS 的 `none` 后被子节点继承 | [按上级计算](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/tree.ts#L309)每个节点的值，子节点恢复为 `auto` |
+| 深层节点偶尔恢复成旧内容 | 深层由内层组件实例显示，改动只发给它；外层的先后变化时，组件框架把外层保存的旧内容再传入 | 外层的先后变化时，[补发](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/tree.ts#L614)内层改过的子树，包括同一次提交中的改动 |
 | 页面栈与应用状态不一致 | 微信回报完成与页面真正关闭的先后不固定 | 两件事都发生后才进行下一步 |
 | 卸载后动画仍在运行 | 小程序中无法得知动画值何时被回收 | 没有节点使用时停在两遍之间，再次使用时继续 |
+| `computed` 出错一次后返回旧值，界面不再更新 | 读取时先报错、后订阅，读它的地方没有订阅上 | [记下错误](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/reactive.ts#L138)，先订阅再抛出；来源变化后重算 |
+| 清理函数抛错后，`effect` 不再运行 | 其余清理和重算一起中断 | [逐个执行](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/reactive.ts#L92)，错误交给 `ErrorBoundary`，没有边界时在这一批结束时抛出 |
+| `Each` 某一行出错后，已建好的行没有释放 | 出错时跳过了释放 | [出错时也释放](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/rt.ts#L236)不再使用的行 |
+| `Loading`、`ErrorBoundary` 的 `fallback` 创建两次 | JSX 属性编译成 getter，判断类型和取值各读一次，每读一次新建一份元素 | [只读一次](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/reactive.ts#L423) |
+| `resource` 加载途中调用 `mutate`，加载被取消 | 与官方约定不同 | [加载继续](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/core/reactive.ts#L517)，结束后换成新值 |
+| 贝塞尔曲线控制点的 `x` 超出 0..1 时动画失效 | CSS 会丢掉整条声明 | [限制在 0..1](https://github.com/congwa/nsh-platform-weapp-ts/blob/d5c9f9479207aa3ac1d647b75d1d0ae5ffd4f648/src/runtime/motion/easing.ts#L13)，与官方一致 |
 
 安卓的问题来自公开报告和对打包结果的检查。测试中模拟了不支持 `\p{…}` 的环境，没有在真机上复现。
 
@@ -185,7 +191,14 @@ flowchart LR
 | 单元测试 | 127 项通过 | 25 项通过 |
 | 应用测试（Chrome） | 60 项通过 | 39 项通过 |
 | 与官方网页版比较截图 | 已做 | 已做 |
+| 同一份代码在官方引擎上运行，逐条比较输出 | 61 个场景 | — |
 | 微信开发者工具、真机 | **未做** | **未做** |
+
+逐条比较的内容：响应式、错误边界、异步数据、列表、缓动、动画值、存储、翻译、子节点文字。保留的差异：
+
+- `computed` 在官方引擎中创建时就运行，在 `weapp-ts` 中第一次读取时才运行。
+- 子节点中的 `bigint`，官方不显示，`weapp-ts` 显示。
+- `Storage.setItem` 的值是数字时，官方拒绝，`weapp-ts` 转成字符串。
 
 只能在真机上确认的内容：启动时间和内存、`setData` 的实际速度、中文输入法、分包加载、iOS 上 wasm 的编译。
 
@@ -205,7 +218,7 @@ flowchart LR
 | 项目 | 提交 |
 | --- | --- |
 | nsh | v0.11.0，`02c8f4f` |
-| nsh-platform-weapp-ts | `2fcfe4d`，2026-12-24 |
+| nsh-platform-weapp-ts | `d5c9f94`，2026-12-24 |
 | nsh-platform-weapp | `c7844c0`，2026-12-24 |
 
 回到[目录](README.md)
