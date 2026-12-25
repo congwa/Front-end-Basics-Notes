@@ -1,0 +1,17 @@
+---
+import Title from '@astrojs/starlight/components/PageTitle.astro';
+import { bySlug, categories, series, source } from '../catalog';
+const { id, entry } = Astro.locals.starlightRoute;
+const current = bySlug.get(id);
+const section = current && categories.find(c => c.name === current.category)!;
+const topic = current && series.find(s => s.items.includes(current));
+---
+{current && <div class="breadcrumb" data-pagefind-ignore>
+  <a href={'/library/#' + section!.items[0].slug}>{current.category}</a>
+  {topic && <><span>/</span><a href={'/topics/#' + topic.first.slug}>{current.series}</a></>}
+</div>}
+{(current || entry.data.template !== 'splash') && <Title />}
+{current && <div class="byline" data-pagefind-ignore>
+  <time datetime={current.date}>更新于 {current.date}</time>
+  <a target="_blank" rel="noopener" href={source(current)}>GitHub 原文 ↗</a>
+</div>}

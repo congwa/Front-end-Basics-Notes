@@ -1,0 +1,109 @@
+---
+import MarkdownContent from '@astrojs/starlight/components/MarkdownContent.astro';
+import { bySlug } from '../catalog';
+
+const { id, entry } = Astro.locals.starlightRoute;
+const item = bySlug.get(id);
+---
+{entry.data.template === 'splash' ? <slot /> :
+  <article data-note={item?.slug}><MarkdownContent><slot /></MarkdownContent></article>}
+<script>
+  import mediumZoom from 'medium-zoom';
+
+  // Keep text legible even when the whole graph cannot fit the viewport.
+  function openDiagram(image: HTMLImageElement) {
+    const viewer = document.createElement('dialog');
+    viewer.className = 'diagram-viewer';
+    viewer.setAttribute('aria-label', '放大图解，可滚动查看，点击或按 Esc 返回正文');
+    const enlarged = new Image();
+    enlarged.alt = image.alt;
+    enlarged.src = image.src;
+    enlarged.width = Math.round(image.naturalWidth * 1.25);
+    viewer.append(enlarged);
+    viewer.addEventListener('click', () => viewer.close());
+    viewer.addEventListener('close', () => viewer.remove(), { once: true });
+    document.body.append(viewer);
+    viewer.showModal();
+  }
+
+  const article = document.querySelector<HTMLElement>('article[data-note]');
+  if (article) {
+    const diagrams = article.querySelectorAll<HTMLImageElement>('img.diagram');
+    for (const image of diagrams) {
+      image.tabIndex = 0;
+      image.setAttribute('aria-haspopup', 'dialog');
+      image.title = '点击放大图解';
+      image.addEventListener('click', () => openDiagram(image));
+      image.addEventListener('keydown', event => {
+        if (event.key === 'Enter') openDiagram(image);
+      });
+    }
+    const images = article.querySelectorAll<HTMLImageElement>('img:not(a img, .diagram)');
+    const zoom = mediumZoom(images, { margin: 18, background: 'var(--sl-color-bg)' });
+    for (const image of images) {
+      if (/^https?:/.test(image.src) && new URL(image.src).origin !== location.origin) {
+        const fallback = () => {
+          const link = document.createElement('a');
+          link.href = image.src;
+          link.target = '_blank';
+          link.rel = 'noreferrer';
+          link.textContent = (image.alt || '外部配图') + ' · 查看原图 ↗';
+          zoom.detach(image);
+          image.replaceWith(link);
+        };
+        if (image.complete && !image.naturalWidth) {
+          fallback();
+          continue;
+        }
+        image.addEventListener('error', fallback, { once: true });
+      }
+      image.tabIndex = 0;
+      image.addEventListener('keydown', event => {
+        if (event.key === 'Enter') zoom.toggle({ target: image });
+      });
+    }
+
+    for (const block of article.querySelectorAll('.expressive-code')) {
+      const count = block.querySelectorAll('.ec-line').length;
+      if (count < 36) continue;
+      const disclosure = document.createElement('details');
+      disclosure.className = 'code-fold';
+      const summary = document.createElement('summary');
+      summary.textContent = '代码示例 · ' + count + ' 行';
+      block.replaceWith(disclosure);
+      disclosure.append(summary, block);
+    }
+
+    // Use the nearest section plus an offset so opening a long note after
+    // reflow on another screen lands near the same heading. Deep links win.
+    const key = 'sub2:position:' + article.dataset.note;
+    const headings = [...article.querySelectorAll('h1[id],h2[id],h3[id],h4[id]')];
+    const structured = () => {
+      let active: Element = article;
+      for (const heading of headings) {
+        if (heading.getBoundingClientRect().top > 125) break;
+        active = heading;
+      }
+      return { id: active.id, offset: -active.getBoundingClientRect().top };
+    };
+    const save = () => {
+      try {
+        if (window.scrollY < 160) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(structured()));
+      } catch { /* Reading still works without local storage. */ }
+    };
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) save();
+    });
+    window.addEventListener('load', () => {
+      if (location.hash || window.scrollY > 0) return;
+      try {
+        const value = JSON.parse(localStorage.getItem(key) || 'null');
+        if (!value || !Number.isFinite(value.offset)) return;
+        const anchor = value.id ? document.getElementById(value.id) : article;
+        if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top + value.offset);
+      } catch { /* Invalid or unavailable storage. */ }
+    });
+  }
+</script>

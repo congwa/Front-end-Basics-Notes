@@ -1,0 +1,60 @@
+---
+import Page from '@astrojs/starlight/components/StarlightPage.astro';
+import Search from '@astrojs/starlight/components/Search.astro';
+import Atlas from '../components/Atlas.astro';
+import Timeline from '../components/Timeline.astro';
+import { categories, featured, href } from '../catalog';
+import { Content as Essay, frontmatter } from '../readme.md';
+const title = 'AI 时代的全栈工程师';
+const { quote, closing } = frontmatter;
+---
+<Page frontmatter={{
+  title, template: 'splash', tableOfContents: false, pagefind: false,
+  description: '狗哥的全栈开发知识库，收录 AI 技术、工程实践、开源框架源码解读与个人学习笔记。',
+}}>
+  <div class="home">
+    <section class="intro" aria-labelledby="_top">
+      <div class="principle">
+        <h1 id="_top">{title}</h1>
+        <blockquote>
+          {quote.split(/(“[^”]+”)/).map((part: string, i: number) => i % 2 ? <em>{part}</em> : part)}
+        </blockquote>
+        <p>{closing}</p>
+      </div>
+      <Atlas />
+      <details class="essay">
+        <summary><span>阅读全文</span><span>收起全文</span></summary>
+        <div class="essay-body"><Essay /></div>
+      </details>
+      <Search />
+      <a class="offline-only" href="/offline/">查看已缓存文章 →</a>
+    </section>
+    <div class="discover">
+      <section aria-label="时间线">
+        <div class="section-line"><h2>时间线</h2><a href="/timeline/">按月浏览 →</a></div>
+        <Timeline />
+      </section>
+      <aside>
+        <section>
+          <div class="section-line"><h2>精选专题</h2><a href="/topics/">全部专题 →</a></div>
+          <div class="featured">
+            {featured.map(item =>
+              <a href={href(item.first)}>
+                <strong>{item.name}</strong>
+                <small>{item.count} 篇</small>
+              </a>
+            )}
+          </div>
+        </section>
+        <section>
+          <div class="section-line"><h2>分类</h2><a href="/library/">全部分类 →</a></div>
+          <ul class="subjects">
+            {categories.slice(0, 9).map(({name,items}) =>
+              <li><a href={'/library/#' + items[0].slug}>{name}<small>{items.length}</small></a></li>
+            )}
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</Page>

@@ -1,0 +1,87 @@
+---
+import Page from '@astrojs/starlight/components/StarlightPage.astro';
+import { LinkButton } from '@astrojs/starlight/components';
+import { all, href } from '../catalog';
+
+const titles = Object.fromEntries(all.map(note => [href(note), note.title]));
+---
+<Page frontmatter={{
+  title: '离线阅读', template: 'splash', tableOfContents: false, pagefind: false,
+  description: '在这台设备上阅读已缓存的文章，或将狗哥添加到主屏幕。',
+}}>
+  <div class="reading">
+    <h1 id="_top">离线阅读</h1>
+    <p id="unavailable" hidden>这篇文章还没有缓存。恢复网络后，<a id="retry" href="/">重新打开文章</a>。</p>
+    <p id="summary" role="status">联网打开文章后，浏览器会在本机保存正文和站内配图，最多保留 80 篇。</p>
+    <ul id="saved" data-titles={JSON.stringify(titles)}></ul>
+    <section id="install">
+      <h2>安装「狗哥」</h2>
+      <dl>
+        <dt>iPhone 和 iPad</dt>
+        <dd>在 Safari 中打开本站，轻点「分享」→「添加到主屏幕」。如果看到「作为网页 App 打开」，请保持开启。</dd>
+        <dt>Android</dt>
+        <dd>打开 Chrome 菜单，选择「添加到主屏幕」或「安装应用」。</dd>
+        <dt>Windows 和 macOS</dt>
+        <dd>在 Chrome 或 Edge 地址栏点击安装图标。Mac 上的 Safari 可从「文件」菜单选择「添加到程序坞」。</dd>
+      </dl>
+      <p>离线内容仅保存在当前浏览器或已安装的应用中。清理网站数据或设备空间不足时，缓存可能被移除。外部图片和全文搜索需要联网。</p>
+    </section>
+    <section id="privacy">
+      <h2>访问统计</h2>
+      <p>任何人都能查看<a href="https://stats.sub2.org/">阅读统计</a>，包括文章排行、访问趋势、设备和互动次数。搜索词和访客路径仅站主可见。</p>
+      <p>本站自托管统计服务，记录文章浏览量、前台阅读时长、滚动深度、来源网站、设备类型、搜索词和站内操作。请勿在搜索框输入个人信息。统计库不保存原始 IP、网址参数或复制内容。</p>
+      <p>统计数据保留 365 天。离线记录在本机最多保留 7 天，联网后补报。排除访问会清空待发送记录，仅对当前浏览器生效。</p>
+      <p id="privacy-status" role="status">未启用统计。</p>
+      <LinkButton id="privacy-action" href="#privacy" role="button" variant="secondary" hidden>排除我的访问</LinkButton>
+    </section>
+  </div>
+</Page>
+
+<script>
+  const list = document.querySelector<HTMLUListElement>('#saved')!;
+  const summary = document.getElementById('summary')!;
+  const titles: Record<string, string> = JSON.parse(list.dataset.titles!);
+  if (location.pathname !== '/offline/') {
+    document.getElementById('unavailable')!.hidden = false;
+    document.querySelector<HTMLAnchorElement>('#retry')!.href = location.href;
+  }
+  async function showSaved() {
+    try {
+      const cache = await caches.open('sub2-reading-v1');
+      const links = (await cache.keys()).reverse().map(key => {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = key.url;
+        link.textContent = titles[link.pathname] || link.pathname;
+        li.append(link);
+        return li;
+      });
+      list.replaceChildren(...links);
+      summary.textContent = links.length
+        ? '本机已保存 ' + links.length + ' 篇，联网打开文章时自动更新。'
+        : '本机还没有离线文章。联网打开文章后，浏览器会自动保存正文和站内配图，最多保留 80 篇。';
+    } catch {
+      summary.textContent = '当前浏览器无法使用离线存储，请检查网站数据权限。';
+    }
+  }
+  showSaved();
+  window.addEventListener('pageshow', event => { if (event.persisted) showSaved(); });
+</script>
+
+<style>
+  .reading { max-width: 44rem; margin: 2rem auto; line-height: 1.8; }
+  h1, h2, dt { color: var(--ink); }
+  h1 { font-size: 1.85rem; }
+  h2 { font-size: 1.35rem; }
+  dt { font-weight: 600; margin-top: 1rem; }
+  dd { margin: .15rem 0; }
+  p { margin-block: 1rem; color: var(--muted); }
+  ul { list-style: none; padding: 0; }
+  #retry { color: var(--accent); }
+  #privacy { scroll-margin-top: calc(var(--sl-nav-height) + 1rem); }
+  #privacy-action[hidden] { display: none; }
+  #saved :global(li) { border-top: var(--rule); }
+  #saved :global(li a) { display: block; padding: .7rem 0; color: var(--ink); text-decoration: none; }
+  #saved :global(li a:hover) { color: var(--accent); }
+  section { margin-top: 2.5rem; border-top: var(--rule); padding-top: 1.5rem; }
+</style>

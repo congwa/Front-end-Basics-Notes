@@ -1,0 +1,17 @@
+[Unit]
+Description=Back up the Nanolytica SQLite databases
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/sub2-analytics
+ExecStart=/usr/bin/python3 -I backup.py
+UMask=0077
+Nice=15
+IOSchedulingClass=idle
+CPUQuota=10%
+MemoryMax=32M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/backups/sub2-analytics

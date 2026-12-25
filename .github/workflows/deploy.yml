@@ -1,0 +1,71 @@
+name: 狗哥知识库
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sub2-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci --prefix website
+      - run: npm run build --prefix website
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
+          ASTRO_TELEMETRY_DISABLED: 1
+      - run: python3 website/scripts/check.py
+      - run: python3 deploy/test_publish.py
+      - run: node --test website/scripts/test-analytics.mjs
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/reports"
+          "$RUNNER_TEMP/reports/bin/pip" install -r analytics/requirements.txt
+          "$RUNNER_TEMP/reports/bin/python" -m unittest discover -s analytics
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: tar -czf site.tar.gz -C website/dist .
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: static-site
+          path: site.tar.gz
+          retention-days: 2
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: sfo
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: static-site
+      - name: Deploy validated archive to SFO
+        env:
+          HOST: ${{ secrets.SFO_HOST }}
+          KEY: ${{ secrets.SFO_KEY }}
+          HOST_KEY: ${{ secrets.SFO_HOST_KEY }}
+        run: bash deploy/send.sh
+      - name: Check release through Cloudflare
+        run: |
+          test "$(curl -fsS --retry 3 "https://sub2.org/revision.txt?v=$GITHUB_SHA")" = "$GITHUB_SHA"
+          curl -fsS --retry 3 -o /dev/null https://sub2.org/library/

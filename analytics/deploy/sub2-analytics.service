@@ -1,0 +1,29 @@
+[Unit]
+Description=Sub2 analytics gateway and private reports
+After=network.target docker.service
+
+[Service]
+User=sub2-analytics
+WorkingDirectory=/opt/sub2-analytics
+EnvironmentFile=/opt/sub2-analytics/site.env
+EnvironmentFile=/opt/sub2-analytics/access.env
+ExecStart=/usr/bin/python3 -B server.py
+Restart=on-failure
+RestartSec=3
+CPUQuota=20%
+MemoryMax=56M
+MemorySwapMax=0
+TasksMax=16
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+RestrictSUIDSGID=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+InaccessiblePaths=/opt/sub2-analytics/data/users.sqlite
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

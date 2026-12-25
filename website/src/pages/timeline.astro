@@ -1,0 +1,11 @@
+---
+import Collection from '../components/Collection.astro';
+import Timeline from '../components/Timeline.astro';
+import { months } from '../catalog';
+---
+<Collection title="时间线" description="按更新日期查阅历年的技术笔记。">
+  <Fragment slot="toc">
+    {months.map(({name}) => <a href={'#' + name}>{name}</a>)}
+  </Fragment>
+  <Timeline />
+</Collection>

@@ -1,0 +1,30 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+
+const { id, hasSidebar, siteTitle } = Astro.locals.starlightRoute;
+const links = [
+  ['library', '知识库'],
+  ['topics', '专题'],
+  ['timeline', '时间线'],
+];
+---
+<div class="mast">
+  <a class="wordmark" href="/" aria-label={siteTitle + '首页'}>
+    <img src="/icons/gouge-64.png" width="32" height="32" alt="" />{siteTitle}
+  </a>
+  <nav aria-label="站点导航">
+    {links.map(([path,label]) => <a href={'/' + path + '/'} aria-current={id === path || (hasSidebar && path === 'library') ? 'page' : undefined}>{label}</a>)}
+    <a class="stats" href="https://stats.sub2.org/" aria-label="阅读统计"><span>阅读</span>统计</a>
+  </nav>
+  <div class="actions">
+    {id && <Search />}
+    {id && <a class="offline-only" href="/offline/">离线</a>}
+    {!id && <a class="app-only" href="/offline/">离线阅读</a>}
+    {!id && <a data-install href="/offline/#install">安装应用</a>}
+    <a class="about" href="https://cong.sub2.org/">关于我 ↗</a>
+    <ThemeSelect />
+  </div>
+</div>
+<script>import "../pwa";</script>
+<script>import "../analytics";</script>

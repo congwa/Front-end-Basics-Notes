@@ -1,0 +1,14 @@
+---
+import Collection from '../components/Collection.astro';
+import List from '../components/List.astro';
+import { categories } from '../catalog';
+---
+<Collection title="知识库" description="按技术领域浏览全部文章和学习笔记。">
+  <Fragment slot="toc">
+    {categories.map(({ name, items }) => <a href={'#' + items[0].slug}>{name}</a>)}
+  </Fragment>
+  {categories.map(({ name, items }) => <section id={items[0].slug}>
+    <h2>{name}<small>{items.length} 篇</small></h2>
+    <List items={items} dates={false} />
+  </section>)}
+</Collection>
