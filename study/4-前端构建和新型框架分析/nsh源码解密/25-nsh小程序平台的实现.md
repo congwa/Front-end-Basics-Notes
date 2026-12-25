@@ -59,7 +59,7 @@ flowchart TB
 | `runtime/base` | 24,566 | `nsh/base` 的组件 |
 | `runtime/realm`、`node` | 3,520 | 逻辑层缺少的 `URL`、`fetch` 等标准对象，`node:` 模块 |
 
-依赖方向固定：节点树和样式不引用元素、组件和对外接口，由[单元测试](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/test/unit/modules.test.ts#L30)检查。
+依赖方向固定：节点树和样式不引用元素、组件和对外接口，由[单元测试](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/test/unit/modules.test.ts#L30)检查。
 
 ## 3. weapp-ts：关键做法
 
@@ -67,18 +67,18 @@ flowchart TB
 
 1. 触摸事件冒泡到组件实例最外层，由 `data-i` 得到节点编号。
 2. 处理函数写入信号，只重算依赖它的字段。
-3. [`commit`](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L533) 收集变化的字段，从节点向上[找到所在的组件实例](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L481)，得到相对路径。
-4. 同一个实例的修改[合成一次 `setData`](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L698)。
+3. [`commit`](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L535) 收集变化的字段，从节点向上[找到所在的组件实例](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L483)，得到相对路径。
+4. 同一个实例的修改[合成一次 `setData`](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L700)。
 
 ### 模板
 
-WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/cli/wxml.ts#L48)，更深的节点交给下一个组件实例。所有应用使用同一份模板，标签、样式、文字都由数据给出。
+WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/cli/wxml.ts#L48)，更深的节点交给下一个组件实例。所有应用使用同一份模板，标签、样式、文字都由数据给出。
 
 [上一篇](24-TSX接入小程序：不带引擎的方案.md)的第二版原型把结构编译成专用模板，首次数据更少。实现没有采用：官方 gallery 的 1522 个块里，原型只能识别 75 个，其余仍要走通用模板，两套路径都要维护。代价是首次数据更大，见第 4 节。
 
 ### 增删子节点
 
-子节点的数据[分成两份](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L432)：`c` 按编号存内容，`o` 存先后。
+子节点的数据[分成两份](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L434)：`c` 按编号存内容，`o` 存先后。
 
 ```json
 { "c": { "n1a": { "k": "v" }, "n1b": { "k": "t" } }, "o": ["n1a", "n1b"] }
@@ -94,17 +94,17 @@ WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh
 
 ### 样式
 
-类名在运行时[转成内联 CSS](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/style/css.ts#L275)。动态拼接的类名可以直接使用，不需要提前声明，也不受 WXSS 类名字符的限制。
+类名在运行时[转成内联 CSS](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/style/css.ts#L275)。动态拼接的类名可以直接使用，不需要提前声明，也不受 WXSS 类名字符的限制。
 
 ### 页面、列表、动画
 
 | 功能 | 做法 |
 | --- | --- |
-| `NavStack` | 铺满窗口时每压入一屏打开一个原生页面，返回手势由微信处理。原生页面最多用 [9 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/services/pages.ts#L14)，更深的在当前页面里切换 |
+| `NavStack` | 铺满窗口时每压入一屏打开一个原生页面，返回手势由微信处理。原生页面最多用 [9 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/services/pages.ts#L14)，更深的在当前页面里切换 |
 | `List`、`DataTable`、`Tree` | 只创建可见的行，滚动时重用 |
 | 时间动画 | 能写成 CSS 过渡的只发送终点，不逐帧 `setData`。`loop`、`sequence` 里晚开始的一步缩短过渡，准时结束 |
 | 代码编辑器、富文本、终端 | 文字按行画成节点，光标和选区自己画，由一个不可见的输入框接收输入 |
-| `lazy(() => import(…))` | 主包放不下时[放进分包](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/cli/packs.ts#L13)，用 `require.async` 加载 |
+| `lazy(() => import(…))` | 主包放不下时[放进分包](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/cli/packs.ts#L13)，用 `require.async` 加载 |
 
 ### 权限
 
@@ -157,45 +157,46 @@ flowchart LR
 
 | 问题 | 原因 | 处理 |
 | --- | --- | --- |
-| 部分安卓微信打开后空白 | 引擎不认识正则的 `\p{…}`，加载代码时报 `Invalid property name`。[TDesign 小程序版](https://github.com/Tencent/tdesign-miniprogram/pull/4725)有同类报告（该 PR 未合并） | 打包时把带 `u`、`y`、`v` 标志的字面量改成 `new RegExp`；引擎不支持时用附带的[码位表](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/realm/regexp.ts#L6)展开 |
-| toast 点不到，触摸穿到下面的页面 | `pointerEvents="box-none"` 转成 CSS 的 `none` 后被子节点继承 | [按上级计算](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L334)每个节点的值，子节点恢复为 `auto` |
-| 深层节点偶尔恢复成旧内容 | 深层由内层组件实例显示，改动只发给它；外层的先后变化时，组件框架把外层保存的旧内容再传入 | 外层的先后变化时，[补发](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L687)内层改过的子树，包括同一次提交中的改动 |
+| 部分安卓微信打开后空白 | 引擎不认识正则的 `\p{…}`，加载代码时报 `Invalid property name`。[TDesign 小程序版](https://github.com/Tencent/tdesign-miniprogram/pull/4725)有同类报告（该 PR 未合并） | 打包时把带 `u`、`y`、`v` 标志的字面量改成 `new RegExp`；引擎不支持时用附带的[码位表](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/realm/regexp.ts#L6)展开 |
+| toast 点不到，触摸穿到下面的页面 | `pointerEvents="box-none"` 转成 CSS 的 `none` 后被子节点继承 | [按上级计算](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L336)每个节点的值，子节点恢复为 `auto` |
+| 深层节点偶尔恢复成旧内容 | 深层由内层组件实例显示，改动只发给它；外层的先后变化时，组件框架把外层保存的旧内容再传入 | 外层的先后变化时，[补发](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L689)内层改过的子树，包括同一次提交中的改动 |
 | 页面栈与应用状态不一致 | 微信回报完成与页面真正关闭的先后不固定 | 两件事都发生后才进行下一步 |
 | 卸载后动画仍在运行 | 小程序中无法得知动画值何时被回收 | 没有节点使用时停在两遍之间，再次使用时继续 |
-| `computed` 出错一次后返回旧值，界面不再更新 | 读取时先报错、后订阅，读它的地方没有订阅上 | [记下错误](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/reactive.ts#L138)，先订阅再抛出；来源变化后重算 |
-| 清理函数抛错后，`effect` 不再运行 | 其余清理和重算一起中断 | [逐个执行](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/reactive.ts#L92)，错误交给 `ErrorBoundary`，没有边界时在这一批结束时抛出 |
-| `Each` 某一行出错后，已建好的行没有释放 | 出错时跳过了释放 | [出错时也释放](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/rt.ts#L239)不再使用的行 |
-| `Loading`、`ErrorBoundary` 的 `fallback` 创建两次 | JSX 属性编译成 getter，判断类型和取值各读一次，每读一次新建一份元素 | [只读一次](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/reactive.ts#L423) |
-| `resource` 加载途中调用 `mutate`，加载被取消 | 与官方约定不同 | [加载继续](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/reactive.ts#L517)，结束后换成新值 |
-| 贝塞尔曲线控制点的 `x` 超出 0..1 时动画失效 | CSS 会丢掉整条声明 | [限制在 0..1](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/motion/easing.ts#L13)，与官方一致 |
-| 一个事件监听出错，其余监听不再执行 | 派发时没有隔开各个监听 | 错误[单独报出](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/realm/events.ts#L92)，其余监听继续 |
-| 服务器返回未编码的中文响应头 | `Headers` 按规范检查参数时会拒绝这种值，请求随之失败 | 收到的响应头[不做这项检查](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/realm/fetch.ts#L98)，应用自己写入的才检查 |
-| 网格的行没有撑满容器 | 节点默认样式是 `align-content: flex-start` | `display: grid` 没写 `alignContent` 时[用 `stretch`](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/style/css.ts#L283) |
-| `Submenu` 随整个菜单关闭时，不通知应用 | 只在自己被关闭时通知 | [用外层关闭的原因通知](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/base/menu.ts#L191) |
-| 正在输入的字被清空 | 编辑时不把输入的字写回页面数据；旁边的节点增减，或输入框自己的样式变了，glass-easel 会把旧的 `value` 重新设一遍 | 这两种情况下[带上现在的字](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/elements/input.ts#L92)；发送期间又有输入时再补一次 |
-| 拖动之后，读屏软件的第一次点击没有反应 | 读屏的点击没有按下和抬手，被当成上一次拖动的结尾 | 抬手 [500 毫秒](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/input/touch.ts#L99)以后的点击单独处理 |
-| 拖动手柄时，按下的样子中途消失 | 手指一移动就取消按下状态 | 拿到手势的节点[到松手才恢复](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/input/responder.ts#L46) |
-| 接口收到错误的参数时没有提示 | 官方由 Rust 的类型检查，重写时漏了 | [逐个检查](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/services/check.ts#L7)，和官方一样报 `TypeError`、`RangeError` |
-| `Collapsible`、`Accordion` 收起再打开，里面输入的字没有了 | 官方对 `content`、`footer`、`empty` 这类内容只建一次，留到组件销毁；重写时每次显示都新建 | [第一次用到时建，之后一直用同一份](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/base/parts.ts#L129)。弹层的 `children` 仍是每次打开新建，与官方一致 |
+| `computed` 出错一次后返回旧值，界面不再更新 | 读取时先报错、后订阅，读它的地方没有订阅上 | [记下错误](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/reactive.ts#L138)，先订阅再抛出；来源变化后重算 |
+| 清理函数抛错后，`effect` 不再运行 | 其余清理和重算一起中断 | [逐个执行](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/reactive.ts#L92)，错误交给 `ErrorBoundary`，没有边界时在这一批结束时抛出 |
+| `Each` 某一行出错后，已建好的行没有释放 | 出错时跳过了释放 | [出错时也释放](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/rt.ts#L239)不再使用的行 |
+| `Loading`、`ErrorBoundary` 的 `fallback` 创建两次 | JSX 属性编译成 getter，判断类型和取值各读一次，每读一次新建一份元素 | [只读一次](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/reactive.ts#L423) |
+| `resource` 加载途中调用 `mutate`，加载被取消 | 与官方约定不同 | [加载继续](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/reactive.ts#L517)，结束后换成新值 |
+| 贝塞尔曲线控制点的 `x` 超出 0..1 时动画失效 | CSS 会丢掉整条声明 | [限制在 0..1](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/motion/easing.ts#L13)，与官方一致 |
+| 一个事件监听出错，其余监听不再执行 | 派发时没有隔开各个监听 | 错误[单独报出](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/realm/events.ts#L92)，其余监听继续 |
+| 服务器返回未编码的中文响应头 | `Headers` 按规范检查参数时会拒绝这种值，请求随之失败 | 收到的响应头[不做这项检查](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/realm/fetch.ts#L98)，应用自己写入的才检查 |
+| 网格的行没有撑满容器 | 节点默认样式是 `align-content: flex-start` | `display: grid` 没写 `alignContent` 时[用 `stretch`](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/style/css.ts#L283) |
+| `Submenu` 随整个菜单关闭时，不通知应用 | 只在自己被关闭时通知 | [用外层关闭的原因通知](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/base/menu.ts#L191) |
+| 正在输入的字被清空 | 编辑时不把输入的字写回页面数据；旁边的节点增减，或输入框自己的样式变了，glass-easel 会把旧的 `value` 重新设一遍 | 这两种情况下[带上现在的字](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/elements/input.ts#L92)；发送期间又有输入时再补一次 |
+| 拖动之后，读屏软件的第一次点击没有反应 | 读屏的点击没有按下和抬手，被当成上一次拖动的结尾 | 抬手 [500 毫秒](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/input/touch.ts#L99)以后的点击单独处理 |
+| 拖动手柄时，按下的样子中途消失 | 手指一移动就取消按下状态 | 拿到手势的节点[到松手才恢复](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/input/responder.ts#L46) |
+| 接口收到错误的参数时没有提示 | 官方由 Rust 的类型检查，重写时漏了 | [逐个检查](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/services/check.ts#L7)，和官方一样报 `TypeError`、`RangeError` |
+| `Collapsible`、`Accordion` 收起再打开，里面输入的字没有了 | 官方对 `content`、`footer`、`empty` 这类内容只建一次，留到组件销毁；重写时每次显示都新建 | [第一次用到时建，之后一直用同一份](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/base/parts.ts#L129)。弹层的 `children` 仍是每次打开新建，与官方一致 |
 | `AvatarGroup`、`Sheet` 等的同一份内容建了两次 | JSX 属性编译成 getter，判断“有没有给”时又建了一份 | 判断和显示读同一份 |
-| `tooltip` 里的文字占了页面的位置 | 内容被当成普通子节点插入 | [只插入 `<Tooltip>`](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/rt.ts#L86)，别的内容在触摸屏上不显示，与官方一致 |
-| 循环动画越播越慢，错开的几个循环逐渐乱掉 | 每一步从实际回调的时刻起算，晚的时间逐步累加 | 从上一步[该结束的时刻](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/motion/animated.ts#L346)起算，与官方一致。Chrome 中理论 4800 ms 的循环实测 4803 ms |
-| `textAlignVertical` 不起作用 | 重写时漏了 | [文字外包一层](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/elements/view.ts#L125)，按它对齐。限一行或混着别的元素时用 `align-content`，需要 Chrome 123、iOS 17.4 以上的 WebView |
-| 只有 `viewBox` 的 SVG 显示成 150×150 | WebView 不把 `viewBox` 当作图片的大小 | 打包时[补上宽高](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/cli/project.ts#L32) |
-| 导入 `nsh/extensions` 的应用不能打包 | 没有提供这个模块 | [能导入](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/api/extensions.ts#L13)，扩展列表为空，安装和卸载返回“平台不支持” |
-| `statusBar` 不起作用 | 重写时漏了 | `nsh.json`、页面、弹窗的设置[逐项叠加](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/services/status-bar.ts#L17)，自定义导航栏时决定状态栏文字的黑白 |
-| `Storage` 存不进超过 1 MB 的值 | 微信限制单个 key 的大小 | [分段保存](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/services/device.ts#L138)，失败时退回原值。总量上限仍是 10 MB |
-| 输入框的 `focus-visible:` 样式不生效 | 没有记录这个状态 | 有焦点时[同时生效](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/style/tailwind.ts#L512) |
-| 没写宽度的输入框宽度和官方不同 | 用了浏览器的默认宽度 | 按官方规则取 [20 个数字宽](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/shell/components/nsh-node/index.wxss#L41) |
-| 分栏手柄按下后拖不动，一直停在按下的样子 | 按下时手柄的内容重画，手指下的元素离开页面，之后的移动和抬手都收不到 | 手指按着的元素被去掉时[先藏起来](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L605)，抬手后再去掉。藏起来的元素在真机上能否继续收到触摸，未验证 |
-| 长的富文本滚到指定段落，停下的位置偏约 61 px | 还没建出来的段落高度是估算的，建出来后内容移位 | 量好实际高度后[校正](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/base/rich-editor/view.ts#L1211)，直到位置稳定 |
-| 读屏软件得不到当前页、按下、忙碌、无效和数值文字 | 重写时漏了 | 按微信支持的 `aria-*` 属性[补上](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/cli/wxml.ts#L14)。各读屏软件的实际朗读未验证 |
-| `revealSpring` 的展开收起快了将近一倍，`spring(…)` 过渡不论阻尼多大都带过冲 | 用了固定的曲线 | 按官方公式算时长，[拟合出最接近的 `cubic-bezier`](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/style/spring.ts#L43)。高度要先量，起步晚约 50 毫秒；来回晃几次的弹簧只有第一下是准的 |
-| `style` 只写 `transitionProperty` 时多出 150 毫秒的动画，只写 `transitionDuration` 时没有动画 | 把类名 `transition` 的默认时长用在了 `style` 上 | [类名默认 150 毫秒，`style` 默认 0](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/style/css.ts#L259)；没写属性时是 `all`，`all` 不含宽高，与官方一致 |
-| `zIndex: -1` 的子节点落到父节点背景后面，较大的 `zIndex` 盖住父节点外面的内容 | 官方的 `zIndex` 只在同一个父节点里排先后，CSS 的会穿出去 | 有子节点写了 `zIndex` 的，[加上 `isolation: isolate`](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/tree.ts#L353) |
-| `<View selectable>` 里的文字不能长按选中 | 只看文字自己的 `selectable` | [也看外层的视图](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/elements/view.ts#L99) |
-| `env(keyboard-inset-height)` 总是 0 | 变量名写错 | [改成官方的名字](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/core/env.ts#L119)，`keyboard` 设为 `"resize"` 时有值 |
-| 代码编辑器在应用答复之前，每打一个字就重新请求补全，行内补全被取消，跳转定义的答复可能被丢掉 | 等待中的请求没有记住，三种请求共用一个编号 | [一个词只请求一次](https://github.com/congwa/nsh-platform-weapp-ts/blob/cfaff663449e1b517823a244c3fa225df346b84d/src/runtime/base/editor/completion.ts#L121)，三种请求各自编号；晚到的答复按之后的改动换算位置 |
+| `tooltip` 里的文字占了页面的位置 | 内容被当成普通子节点插入 | [只插入 `<Tooltip>`](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/rt.ts#L86)，别的内容在触摸屏上不显示，与官方一致 |
+| 循环动画越播越慢，错开的几个循环逐渐乱掉 | 每一步从实际回调的时刻起算，晚的时间逐步累加 | 从上一步[该结束的时刻](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/motion/animated.ts#L346)起算，与官方一致。Chrome 中理论 4800 ms 的循环实测 4803 ms |
+| `textAlignVertical` 不起作用 | 重写时漏了 | [文字外包一层](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/elements/view.ts#L125)，按它对齐。限一行或混着别的元素时用 `align-content`，需要 Chrome 123、iOS 17.4 以上的 WebView |
+| 只有 `viewBox` 的 SVG 显示成 150×150 | WebView 不把 `viewBox` 当作图片的大小 | 打包时[补上宽高](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/cli/project.ts#L32) |
+| 导入 `nsh/extensions` 的应用不能打包 | 没有提供这个模块 | [能导入](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/api/extensions.ts#L13)，扩展列表为空，安装和卸载返回“平台不支持” |
+| `statusBar` 不起作用 | 重写时漏了 | `nsh.json`、页面、弹窗的设置[逐项叠加](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/services/status-bar.ts#L17)，自定义导航栏时决定状态栏文字的黑白 |
+| `Storage` 存不进超过 1 MB 的值 | 微信限制单个 key 的大小 | [分段保存](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/services/device.ts#L138)，失败时退回原值。总量上限仍是 10 MB |
+| 输入框的 `focus-visible:` 样式不生效 | 没有记录这个状态 | 有焦点时[同时生效](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/style/tailwind.ts#L512) |
+| 没写宽度的输入框宽度和官方不同 | 用了浏览器的默认宽度 | 按官方规则取 [20 个数字宽](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/shell/components/nsh-node/index.wxss#L41) |
+| 分栏手柄按下后拖不动，一直停在按下的样子 | 按下时手柄的内容重画，手指下的元素离开页面，之后的移动和抬手都收不到 | 手指按着的元素被去掉时[先藏起来](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L607)，抬手后再去掉。藏起来的元素在真机上能否继续收到触摸，未验证 |
+| 长的富文本滚到指定段落，停下的位置偏约 61 px | 还没建出来的段落高度是估算的，建出来后内容移位 | 量好实际高度后[校正](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/base/rich-editor/view.ts#L1211)，直到位置稳定 |
+| 读屏软件得不到当前页、按下、忙碌、无效和数值文字 | 重写时漏了 | 按微信支持的 `aria-*` 属性[补上](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/cli/wxml.ts#L14)。各读屏软件的实际朗读未验证 |
+| `revealSpring` 的展开收起快了将近一倍，`spring(…)` 过渡不论阻尼多大都带过冲 | 用了固定的曲线 | 按官方公式算时长，[拟合出最接近的 `cubic-bezier`](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/style/spring.ts#L43)。高度要先量，起步晚约 50 毫秒；来回晃几次的弹簧只有第一下是准的 |
+| `style` 只写 `transitionProperty` 时多出 150 毫秒的动画，只写 `transitionDuration` 时没有动画 | 把类名 `transition` 的默认时长用在了 `style` 上 | [类名默认 150 毫秒，`style` 默认 0](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/style/css.ts#L259)；没写属性时是 `all`，`all` 不含宽高，与官方一致 |
+| `zIndex: -1` 的子节点落到父节点背景后面，较大的 `zIndex` 盖住父节点外面的内容 | 官方的 `zIndex` 只在同一个父节点里排先后，CSS 的会穿出去 | 有子节点写了 `zIndex` 的，[加上 `isolation: isolate`](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/tree.ts#L355) |
+| `<View selectable>` 里的文字不能长按选中 | 只看文字自己的 `selectable` | [也看外层的视图](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/elements/view.ts#L99) |
+| `env(keyboard-inset-height)` 总是 0 | 变量名写错 | [改成官方的名字](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/core/env.ts#L119)，`keyboard` 设为 `"resize"` 时有值 |
+| 代码编辑器在应用答复之前，每打一个字就重新请求补全，行内补全被取消，跳转定义的答复可能被丢掉 | 等待中的请求没有记住，三种请求共用一个编号 | [一个词只请求一次](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/base/editor/completion.ts#L121)，三种请求各自编号；晚到的答复按之后的改动换算位置 |
+| 弹窗遮罩的 `backdropStyle` 里写了 `opacity`，显示出来仍是 1 | 淡入动画的值盖过了它；官方引擎也是这样 | [两者相乘](https://github.com/congwa/nsh-platform-weapp-ts/blob/ce6d620db70e920a137d6dcb23bd376066894e2c/src/runtime/base/popup.ts#L256)，淡入到应用写的值。这一处与官方的画面不同 |
 
 安卓的问题来自公开报告和对打包结果的检查。测试中模拟了不支持 `\p{…}` 的环境，没有在真机上复现。
 
@@ -220,7 +221,7 @@ flowchart LR
 
 | 检查 | `weapp-ts` | `weapp` |
 | --- | --- | --- |
-| 单元测试 | 164 项通过 | 25 项通过 |
+| 单元测试 | 165 项通过 | 25 项通过 |
 | 应用测试（Chrome） | 62 项通过 | 39 项通过 |
 | 与官方网页版比较截图 | 已做 | 已做 |
 | 同一份代码在官方引擎上运行，逐条比较输出 | 见下表 | — |
@@ -239,20 +240,20 @@ flowchart LR
 
 | 用例组 | 步骤 | 一致 |
 | --- | --- | --- |
-| `base` | 3699 | 3333 |
+| `base` | 3699 | 3337 |
 | `paint` | 636 | 609 |
 | `core` | 383 | 368 |
 | `props` | 333 | 295 |
 | `layout` | 317 | 311 |
 | `events` | 243 | 211 |
 | `modules` | 238 | 194 |
-| 合计 | 5849 | 5321 |
+| 合计 | 5849 | 5325 |
 
-不一致的 528 步，原因如下：
+不一致的 524 步，原因如下：
 
 | 原因 | 步骤 |
 | --- | --- |
-| 测试脚本的检查方法不适用，另外逐步核对过 | 178 |
+| 测试脚本的检查方法不适用，另外逐步核对过 | 174 |
 | 硬件键盘和焦点 | 79 |
 | 运行环境不同：语言、平台名、存储上限等 | 71 |
 | 粘贴、拼字、选区、拖入文件 | 51 |
@@ -266,8 +267,9 @@ flowchart LR
 第一类多数在 Chrome 里用触摸和页面上的实际样式核对，结果一致。以下几步核对得较弱，或数值与官方脚本不同：
 
 - `Dialog` 的 5 步默认值由代码判断，取消和下滑关闭的 4 步由脚本发事件触发。
-- 弹窗遮罩的 4 步不透明度是 1，与官方脚本不同，与官方网页版的实测相同。
 - 差异视图有 1 步的折行数不同，由本机字宽决定。
+
+微信的 [`wx.onKeyDown`](https://developers.weixin.qq.com/miniprogram/dev/api/device/keyboard/wx.onKeyDown.html) 在 PC 端能报告按键（基础库 3.6.0 起，焦点在输入框里时不触发），`weapp-ts` 还没有接入。手机上没有这个事件。
 
 官方另有 5 个 `*.test.tsx` 文件，改写成触摸脚本运行，结果相符。
 
@@ -296,7 +298,7 @@ flowchart LR
 | 项目 | 提交 |
 | --- | --- |
 | nsh | v0.11.0，`02c8f4f` |
-| nsh-platform-weapp-ts | `cfaff66`，2026-12-25 |
+| nsh-platform-weapp-ts | `ce6d620`，2026-12-25 |
 | nsh-platform-weapp | `c7844c0`，2026-12-24 |
 
 回到[目录](README.md)
