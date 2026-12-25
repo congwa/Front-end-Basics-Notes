@@ -1,0 +1,194 @@
+# nsh 小程序平台的实现
+
+两个外部平台包，都把现有的 TSX 应用生成微信小程序工程，界面代码不改：
+
+| | [`nsh-platform-weapp-ts`](https://github.com/congwa/nsh-platform-weapp-ts) | [`nsh-platform-weapp`](https://github.com/congwa/nsh-platform-weapp) |
+| --- | --- | --- |
+| 命令 | `nsh package --target weapp-ts` | `nsh package --target weapp` |
+| 引擎 | TypeScript 重新实现 | 官方引擎（wasm） |
+| 布局 | 微信计算 | 引擎计算，小程序按坐标摆放 |
+| `nsh/base` | TypeScript 重新实现 | 官方组件 |
+| 计数器主包 | 0.24 MB | 1.45 MB |
+| 官方例子 tasks 主包 | 0.27 MB | 1.49 MB |
+| 官方 gallery | 主包 1.71 MB，三个分包 | 引擎 3.42 MB，超过限制 |
+| nsh 更新后 | 逐项跟进 | 换用新引擎，检查挂载协议 |
+
+nsh 本体不需要修改。`nsh package --target foo` 会执行名为 `nsh-platform-foo` 的程序，见[02 边界](02-边界：nsh管什么不管什么.md)。
+
+**两个包都未在微信开发者工具和真机上运行。** 本篇的运行结果来自无界面 Chrome：用微信开源的 glass-easel 显示生成的工程，`wx` 接口是模拟的。
+
+## 1. 为什么有两个
+
+官方的 `nsh/base` 只有 Rust 实现。TSX 应用写的 `<Button>` 是对 Rust 组件的调用，不带引擎就没有组件。因此只有两种选择：
+
+- **带引擎。** 组件是官方的，行为一致；最小的工程也超过 1 MB。
+- **不带引擎。** 体积小；组件要全部重写。
+
+`weapp-ts` 共约 3.8 万行，其中 `nsh/base` 占 2.4 万行。组件是主要工作量，运行时和打包占比较小。
+
+## 2. weapp-ts：架构
+
+```mermaid
+flowchart TB
+    subgraph P["打包（src/cli）"]
+        A["App.tsx"] -->|"nsh build --split"| B["应用代码：调用 nsh:rt"]
+        B --> C["esbuild：与 TypeScript 运行时一起拆分"]
+        C --> D["主包 + 分包"]
+    end
+    subgraph R["逻辑层（src/runtime）"]
+        E["响应式：signal、computed、effect"] --> F["节点树"]
+        F --> G["样式：类名、主题 → 内联 CSS"]
+        G --> H["合并为按路径的 setData"]
+    end
+    subgraph V["渲染层（src/shell）"]
+        I["递归组件 nsh-node，微信布局"]
+    end
+    D --> E
+    H --> I
+    I -->|"触摸、滚动、输入"| E
+```
+
+| 目录 | 行数 | 职责 |
+| --- | --- | --- |
+| `src/cli` | 830 | 调用 nsh、打包、分包、写工程 |
+| `src/shell` | 47 | 页面和递归组件，只显示数据、转发事件 |
+| `runtime/core` | 1,848 | 响应式、`nsh:rt`、节点树、`setData` |
+| `runtime/style` | 1,336 | 类名、主题、颜色 → 内联 CSS |
+| `runtime/elements`、`input`、`motion` | 3,901 | 元素、手势、动画 |
+| `runtime/services`、`api` | 2,551 | 页面栈、存储、音频、权限、对外接口 |
+| `runtime/base` | 24,458 | `nsh/base` 的组件 |
+| `runtime/realm`、`node` | 3,219 | 逻辑层缺少的 `URL`、`fetch` 等标准对象，`node:` 模块 |
+
+依赖方向固定：节点树和样式不引用元素、组件和对外接口，由[单元测试](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/test/unit/modules.test.ts#L30)检查。
+
+## 3. weapp-ts：关键做法
+
+### 点击一次
+
+1. 触摸事件冒泡到组件实例最外层，由 `data-i` 得到节点编号。
+2. 处理函数写入信号，只重算依赖它的字段。
+3. [`commit`](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/core/tree.ts#L486) 收集变化的字段，从节点向上[找到所在的组件实例](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/core/tree.ts#L434)，得到相对路径。
+4. 同一个实例的修改[合成一次 `setData`](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/core/tree.ts#L564)。
+
+### 模板
+
+WXML 模板不能递归，打包时[展开 10 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/cli/wxml.ts#L46)，更深的节点交给下一个组件实例。所有应用使用同一份模板，标签、样式、文字都由数据给出。
+
+[上一篇](24-TSX接入小程序：不带引擎的方案.md)的第二版原型把结构编译成专用模板，首次数据更少。实现没有采用：官方 gallery 的 1522 个块里，原型只能识别 75 个，其余仍要走通用模板，两套路径都要维护。代价是首次数据更大，见第 4 节。
+
+### 样式
+
+类名在运行时[转成内联 CSS](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/style/css.ts#L231)。动态拼接的类名可以直接使用，不需要提前声明，也不受 WXSS 类名字符的限制。
+
+### 页面、列表、动画
+
+| 功能 | 做法 |
+| --- | --- |
+| `NavStack` | 铺满窗口时每压入一屏打开一个原生页面，返回手势由微信处理。原生页面最多用 [9 层](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/services/pages.ts#L14)，更深的在当前页面里切换 |
+| `List`、`DataTable`、`Tree` | 只创建可见的行，滚动时重用 |
+| 时间动画 | 能写成 CSS 过渡的只发送终点，不逐帧 `setData` |
+| 代码编辑器、富文本、终端 | 文字按行画成节点，光标和选区自己画，由一个不可见的输入框接收输入 |
+| `lazy(() => import(…))` | 主包放不下时[放进分包](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/cli/packs.ts#L13)，用 `require.async` 加载 |
+
+### 权限
+
+规则与官方相同，读取 `nsh.json` 的 `capabilities`。宿主方法、TCP、`fs/promises`、`process.exit` 必须登记，否则报错。
+
+## 4. weapp-ts：实测
+
+nsh 0.11.0，压缩代码后：
+
+| 应用 | 代码 | 主包 | 分包 |
+| --- | --- | --- | --- |
+| 计数器 | 0.18 MB | 0.24 MB | — |
+| tasks（官方例子） | 0.20 MB | 0.27 MB | — |
+| 编辑器、富文本、终端、公式 | 1.77 MB | 1.84 MB | — |
+| 官方 gallery | 3.51 MB | 1.71 MB | 1.62 MB、0.62 MB、33 KB |
+
+计数器首次发送 949 字节。点击一次共 508 字节，含按下和松开的样式变化。
+
+1000 行列表，与上一篇原型使用同一份源码；`List` 一栏把 `Scroll` + `Each` 换成 `List`：
+
+| 操作 | `Scroll` + `Each` | `List` |
+| --- | --- | --- |
+| 首次数据 | 996 KB | 36 KB |
+| 勾选一行 | 614 字节 | 623 字节 |
+| 在最前面加一行 | 996 KB | 36 KB |
+| 删除一行 | 995 KB | 35 KB |
+
+内联样式随每个节点发送，数据比原型大。增删会重发整个子节点数组。**长列表应使用 `List`。**
+
+与官方网页版比较 gallery 截图：手机宽度 77 页、1024 宽 76 页、48 组交互，版式和内容相同。差别有不支持的能力、随机数据、几像素的行高、惯性滚动的停止位置和部分文字的折行。
+
+## 5. weapp：带引擎的版本
+
+采用[23 篇](23-接入微信小程序.md)第 5 节的“使用微信的 JS 引擎”：应用的 JS 由微信执行，与 wasm 引擎互相调用。显示层参考了 `nsh-platform-miniprogram`。
+
+```mermaid
+flowchart LR
+    A["应用 JS"] <--> E["引擎 wasm"]
+    E -->|"挂载指令"| T["视图树"]
+    T -->|"按路径的 setData"| P["页面：按坐标摆放"]
+    P -->|"事件"| E
+```
+
+- **引擎取自 nsh 的 Web 产物。** 先运行 `nsh package --target web`，再把其中的 wasm、引导脚本和应用代码转成小程序工程。
+- **只修改 wasm 的导出表。** iOS 的 `WXWebAssembly` 不支持导出 Global，打包时去掉 Global 和 Table 的导出，见[源码](https://github.com/congwa/nsh-platform-weapp/blob/c7844c0886e89bbc72155004f897061264b108c5/src/wasm.mjs#L40)。
+- **按需包含组件。** 只放入用到的 `nsh/base` 组件：tasks 的引擎为 1.12 MB，gallery 为 3.42 MB。
+- **引擎可以放进分包。** 单个引擎超过 2 MB 时无法上传，打包报错。
+
+## 6. 遇到的问题
+
+| 问题 | 原因 | 处理 |
+| --- | --- | --- |
+| 部分安卓微信打开后空白 | 引擎不认识正则的 `\p{…}`，加载代码时报 `Invalid property name`。[TDesign 小程序版](https://github.com/Tencent/tdesign-miniprogram/pull/4725)有同类报告（该 PR 未合并） | 打包时把带 `u`、`y`、`v` 标志的字面量改成 `new RegExp`；引擎不支持时用附带的[码位表](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/realm/regexp.ts#L6)展开 |
+| toast 点不到，触摸穿到下面的页面 | `pointerEvents="box-none"` 转成 CSS 的 `none` 后被子节点继承 | [按上级计算](https://github.com/congwa/nsh-platform-weapp-ts/blob/6e00e193b8ce29fc2592fd0de3d7d624fdba4ede/src/runtime/core/tree.ts#L309)每个节点的值，子节点恢复为 `auto` |
+| 页面栈与应用状态不一致 | 微信回报完成与页面真正关闭的先后不固定 | 两件事都发生后才进行下一步 |
+| 卸载后动画仍在运行 | 小程序中无法得知动画值何时被回收 | 没有节点使用时停在两遍之间，再次使用时继续 |
+
+安卓的问题来自公开报告和对打包结果的检查。测试中模拟了不支持 `\p{…}` 的环境，没有在真机上复现。
+
+## 7. 不支持的能力
+
+| 能力 | `weapp-ts` | `weapp` |
+| --- | --- | --- |
+| `Shader`、`ShaderEffect`、`gpuView` | 不绘制 | 不绘制 |
+| 界面内的 `WebView` | 空白；可用单独的页面打开 | 同左 |
+| 数学公式 | 支持 | 不支持 |
+| 系统通知、角标、屏幕取色 | 返回失败 | 返回失败 |
+| `fetch` 的 `PATCH` | 报错，`wx.request` 不能发 | — |
+| 普通文字的选中内容 | 可以长按复制，应用读不到 | — |
+
+“—”表示未核对。`weapp-ts` 的完整差异见[项目说明](https://github.com/congwa/nsh-platform-weapp-ts#readme)。
+
+## 8. 验证范围
+
+| 检查 | `weapp-ts` | `weapp` |
+| --- | --- | --- |
+| 单元测试 | 116 项通过 | 25 项通过 |
+| 应用测试（Chrome） | 60 项通过 | 39 项通过 |
+| 与官方网页版比较截图 | 已做 | 已做 |
+| 微信开发者工具、真机 | **未做** | **未做** |
+
+只能在真机上确认的内容：启动时间和内存、`setData` 的实际速度、中文输入法、分包加载、iOS 上 wasm 的编译。
+
+## 9. 选择
+
+| 情况 | 选择 |
+| --- | --- |
+| 普通 TSX 应用 | `weapp-ts` |
+| 组件行为必须与官方完全一致，引擎不超过 2 MB | `weapp` |
+| 使用数学公式，或用到大部分 `nsh/base` | `weapp-ts` |
+| Rust 应用 | [`nsh-platform-miniprogram`](23-接入微信小程序.md) |
+
+正式使用前，先在开发者工具和真机上验证。
+
+## 源码版本
+
+| 项目 | 提交 |
+| --- | --- |
+| nsh | v0.11.0，`02c8f4f` |
+| nsh-platform-weapp-ts | `6e00e19`，2026-12-24 |
+| nsh-platform-weapp | `c7844c0`，2026-12-24 |
+
+回到[目录](README.md)
